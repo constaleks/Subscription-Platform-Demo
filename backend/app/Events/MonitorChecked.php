@@ -13,6 +13,7 @@ use App\Models\Monitor;
 use App\Models\MonitorCheck;
 use App\Http\Resources\MonitorResource;
 use App\Http\Resources\MonitorCheckResource;
+use App\Enums\MonitorStatus;
 
 class MonitorChecked implements ShouldBroadcast
 {
@@ -21,7 +22,12 @@ class MonitorChecked implements ShouldBroadcast
     /**
      * Create a new event instance.
      */
-    public function __construct(public Monitor $monitor, public MonitorCheck $check) { }
+    public function __construct(
+        public Monitor $monitor,
+        public MonitorCheck $check,
+        // Lets clients spot up/down transitions without tracking state themselves
+        public MonitorStatus $previousStatus,
+    ) { }
 
     /**
      * Get the channels the event should broadcast on.
@@ -45,6 +51,7 @@ class MonitorChecked implements ShouldBroadcast
         return [
             'monitor' => MonitorResource::make($this->monitor)->resolve(),
             'check' => MonitorCheckResource::make($this->check)->resolve(),
+            'previous_status' => $this->previousStatus->value,
         ];
     }
 }

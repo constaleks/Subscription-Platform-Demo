@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { isAxiosError } from 'axios';
 import * as monitorApi from '@/api/user/monitor';
 import { useAuthStore } from '@/features/user/auth/authStore';
+import { useMonitorChannel } from '@/features/user/monitor/useMonitorChannel';
 import type { Monitor } from '@/types/models';
 
 export function useMonitors() {
@@ -41,6 +42,9 @@ export function useMonitors() {
     const replace = (updated: Monitor): void => {
         setMonitors((list) => list.map((m) => (m.id === updated.id ? updated : m)));
     };
+
+    // Live status / last check / failure count from the scheduler, no refetch needed
+    useMonitorChannel(({ monitor }) => replace(monitor));
 
     const run = async (id: number, request: () => Promise<void>): Promise<void> => {
         setBusyId(id);

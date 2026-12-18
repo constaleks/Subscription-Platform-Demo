@@ -5,9 +5,13 @@ import { MenuIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { UserSidebar } from '../user/UserSidebar';
+import { useMonitorStatusToasts } from '@/features/user/monitor/useMonitorStatusToasts';
 
 export function UserLayout({ children }: { children: ReactNode }) {
     const [mobileOpen, setMobileOpen] = useState(false);
+
+    // Every authenticated page renders this layout, so down/recovered alerts show up anywhere in the app
+    useMonitorStatusToasts();
 
     return (
         <div className="flex min-h-svh">

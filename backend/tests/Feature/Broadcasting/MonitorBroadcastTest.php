@@ -73,8 +73,10 @@ class MonitorBroadcastTest extends TestCase
         Event::assertDispatchedTimes(MonitorChecked::class, 4);
 
         $statuses = [];
-        Event::assertDispatched(MonitorChecked::class, function (MonitorChecked $event) use (&$statuses) {
+        $previousStatuses = [];
+        Event::assertDispatched(MonitorChecked::class, function (MonitorChecked $event) use (&$statuses, &$previousStatuses) {
             $statuses[] = $event->monitor->status;
+            $previousStatuses[] = $event->previousStatus;
 
             return true;
         });
@@ -83,6 +85,12 @@ class MonitorBroadcastTest extends TestCase
         $this->assertSame(
             [MonitorStatus::Up, MonitorStatus::Up, MonitorStatus::Down, MonitorStatus::Up],
             $statuses,
+        );
+
+        // previous -> current exposes the transitions: Up->Down (3rd) and Down->Up (4th)
+        $this->assertSame(
+            [MonitorStatus::Up, MonitorStatus::Up, MonitorStatus::Up, MonitorStatus::Down],
+            $previousStatuses,
         );
     }
 
@@ -114,7 +122,7 @@ class MonitorBroadcastTest extends TestCase
             'checked_at' => now(),
         ]);
 
-        $event = new MonitorChecked($this->monitor, $check);
+        $event = new MonitorChecked($this->monitor, $check, MonitorStatus::Down);
 
         $this->assertSame(["private-users.{$this->monitor->user_id}"], array_map('strval', $event->broadcastOn()));
         $this->assertSame('monitor.checked', $event->broadcastAs());
@@ -123,6 +131,7 @@ class MonitorBroadcastTest extends TestCase
 
         $this->assertSame($this->monitor->id, $payload['monitor']['id']);
         $this->assertSame($check->id, $payload['check']['id']);
+        $this->assertSame('down', $payload['previous_status']);
         // Same resource as the REST API, so secrets stay out of the socket too
         $this->assertArrayNotHasKey('request_headers', $payload['monitor']);
     }

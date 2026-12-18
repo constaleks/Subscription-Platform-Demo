@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { isAxiosError } from 'axios';
 import * as authApi from '@/api/user/auth';
 import type { User } from '@/types/models';
+import { connectEcho, disconnectEcho } from '@/lib/echo';
 
 interface AuthState {
     user: User | null;
@@ -26,6 +27,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         try {
             const user = await authApi.register(payload);
             set({ user, status: 'authenticated', isSubmitting: false });
+            connectEcho();
         } catch (err) {
             set({ status: 'unauthenticated', error: extractErrorMessage(err), isSubmitting: false });
             throw err;
@@ -37,6 +39,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         try {
             const user = await authApi.login(payload);
             set({ user, status: 'authenticated', isSubmitting: false });
+            connectEcho();
         } catch (err) {
             set({ status: 'unauthenticated', error: extractErrorMessage(err), isSubmitting: false });
             throw err;
@@ -46,12 +49,14 @@ export const useAuthStore = create<AuthState>((set) => ({
     logout: async () => {
         await authApi.logout();
         set({ user: null, status: 'unauthenticated' });
+        disconnectEcho();
     },
 
     fetchCurrentUser: async () => {
         try {
             const user = await authApi.fetchCurrentUser();
             set({ user, status: 'authenticated' });
+            connectEcho();
         } catch {
             set({ user: null, status: 'unauthenticated' });
         }

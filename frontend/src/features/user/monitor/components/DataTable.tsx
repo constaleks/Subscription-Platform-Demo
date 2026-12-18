@@ -13,6 +13,7 @@ import {
 import { ChevronLeftIcon, ChevronRightIcon, EllipsisVerticalIcon, PauseIcon, PencilIcon, PlayIcon, Trash2Icon } from 'lucide-react';
 
 import type { Monitor, MonitorStatus } from '@/types/models';
+import { useNow } from '@/hooks/use-now';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -101,7 +102,8 @@ const createColumns = (actions: MonitorActions) =>
         }),
         columnHelper.accessor('next_check_at', {
             header: 'Next check',
-            cell: ({ row }) => (row.original.is_active ? <DateCell value={row.original.next_check_at} /> : '—'),
+            // The scheduler runs once a minute, so a due check can sit in the past for up to ~60s
+            cell: ({ row }) => (row.original.is_active ? <DateCell value={row.original.next_check_at} overdueLabel="Due now" /> : '—'),
         }),
         columnHelper.display({
             id: 'actions',
@@ -230,23 +232,35 @@ export function DataTable({ data, actions }: { data: Monitor[]; actions: Monitor
     );
 }
 
-function DateCell({ value, fallback = '—' }: { value: string | null; fallback?: string }) {
+interface DateCellProps {
+    value: string | null;
+    fallback?: string;
+    /** Shown instead of "x seconds ago" once a future timestamp has passed. */
+    overdueLabel?: string;
+}
+
+function DateCell({ value, fallback = '—', overdueLabel }: DateCellProps) {
+    // Re-renders this cell every second so the relative label stays current
+    const now = useNow();
+
     if (!value) {
         return <span className="text-muted-foreground">{fallback}</span>;
     }
 
     const date = new Date(value);
+    const isOverdue = overdueLabel !== undefined && date.getTime() <= now;
+
     return (
         <time dateTime={value} title={date.toLocaleString()}>
-            {formatRelative(date)}
+            {isOverdue ? overdueLabel : formatRelative(date, now)}
         </time>
     );
 }
 
 const relativeFormatter = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
 
-function formatRelative(date: Date): string {
-    const seconds = Math.round((date.getTime() - Date.now()) / 1000);
+function formatRelative(date: Date, now: number): string {
+    const seconds = Math.round((date.getTime() - now) / 1000);
     const abs = Math.abs(seconds);
 
     if (abs < 60) return relativeFormatter.format(seconds, 'second');

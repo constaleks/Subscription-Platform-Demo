@@ -106,7 +106,7 @@ class CheckMonitorJob implements ShouldQueue
 
             $monitor->save();
 
-            return [$monitor, $check, $this->notificationFor($previous, $monitor, $check, $incidents)];
+            return [$monitor, $check, $previous, $this->notificationFor($previous, $monitor, $check, $incidents)];
         });
 
         // Paused or deleted while the request was in flight: nothing was recorded
@@ -114,10 +114,10 @@ class CheckMonitorJob implements ShouldQueue
             return;
         }
 
-        [$monitor, $check, $notification] = $outcome;
+        [$monitor, $check, $previous, $notification] = $outcome;
 
         // Outside the transaction, so the queued broadcast and notification can always find the committed rows
-        MonitorChecked::dispatch($monitor, $check);
+        MonitorChecked::dispatch($monitor, $check, $previous);
  
         if ($notification) {
             $this->monitor->user->notify($notification);

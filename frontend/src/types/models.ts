@@ -37,3 +37,22 @@ export interface Monitor {
     next_check_at: string;
     created_at: string;
 }
+
+export type ErrorType = 'timeout' | 'dns' | 'connection' | 'tls' | 'unexpected_status' | 'blocked' | 'other';
+
+export interface MonitorCheck {
+    id: number;
+    is_up: boolean;
+    http_status_code: number | null;
+    response_time_ms: number | null;
+    error_type: ErrorType | null;
+    error_type_label: string | null;
+    error_message: string | null;
+    checked_at: string;
+}
+
+export interface MonitorCheckedEvent {
+    monitor: Monitor;
+    check: MonitorCheck;
+    previous_status: MonitorStatus;
+}
