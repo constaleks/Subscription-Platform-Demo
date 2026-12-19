@@ -13,7 +13,16 @@ export interface User {
     email: string;
     email_verified_at: string | null;
     plan: Plan;
+    subscription: Subscription | null;
     monitors_count: number;
+}
+
+export type BillingInterval = 'monthly' | 'yearly';
+
+export interface Subscription {
+    interval: BillingInterval | null;
+    on_grace_period: boolean;
+    ends_at: string | null;
 }
 
 export type MonitorStatus = 'pending' | 'up' | 'down';

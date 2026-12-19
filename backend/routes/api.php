@@ -7,6 +7,7 @@ use App\Http\Controllers\MonitorController;
 use App\Http\Controllers\MonitorCheckController;
 use App\Http\Controllers\MonitorIncidentController;
 use App\Http\Controllers\MonitorStatsController;
+use App\Http\Controllers\BillingController;
 
 Route::prefix('v1')->group(function () {
     Route::prefix('auth')->group(function () {
@@ -29,6 +30,13 @@ Route::prefix('v1')->group(function () {
             Route::get('checks', [MonitorCheckController::class, 'index']);
             Route::get('incidents', [MonitorIncidentController::class, 'index']);
             Route::get('stats', MonitorStatsController::class);
+        });
+
+        Route::prefix('billing')->middleware('throttle:10,1')->group(function () {
+            Route::post('checkout', [BillingController::class, 'checkout']);
+            Route::post('cancel', [BillingController::class, 'cancel']);
+            Route::post('resume', [BillingController::class, 'resume']);
+            Route::post('portal', [BillingController::class, 'portal']);
         });
     });
 });

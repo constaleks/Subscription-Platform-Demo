@@ -27,7 +27,28 @@ class UserResource extends JsonResource
                 'allowed_intervals' => $plan->allowedIntervals(),
                 'retention_days' => $plan->retentionDays(),
             ],
+            'subscription' => $this->subscriptionSummary(),
             'monitors_count' => $this->monitors()->count(),
+        ];
+    }
+
+    private function subscriptionSummary(): ?array
+    {
+        $subscription = $this->subscription('default');
+
+        if (! $subscription?->valid()) {
+            return null;
+        }
+
+        $interval = array_search($subscription->stripe_price, [
+            'monthly' => config('plans.pro.stripe_price_monthly'),
+            'yearly' => config('plans.pro.stripe_price_yearly'),
+        ], true);
+
+        return [
+            'interval' => $interval ?: null,
+            'on_grace_period' => $subscription->onGracePeriod(),
+            'ends_at' => $subscription->ends_at,
         ];
     }
 }

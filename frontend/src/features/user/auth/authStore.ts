@@ -13,6 +13,8 @@ interface AuthState {
     login: (payload: authApi.LoginPayload) => Promise<void>;
     logout: () => Promise<void>;
     fetchCurrentUser: () => Promise<void>;
+    /** For endpoints that already return the fresh user (e.g. billing cancel/resume). */
+    setUser: (user: User) => void;
     clearError: () => void;
 }
 
@@ -60,6 +62,10 @@ export const useAuthStore = create<AuthState>((set) => ({
         } catch {
             set({ user: null, status: 'unauthenticated' });
         }
+    },
+
+    setUser: (user) => {
+        set({ user });
     },
 
     clearError: () => {
