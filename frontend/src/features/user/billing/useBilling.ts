@@ -4,9 +4,10 @@ import { toast } from 'sonner';
 import * as billingApi from '@/api/user/billing';
 import { useAuthStore } from '@/features/user/auth/authStore';
 import { extractErrorMessage } from '@/features/user/monitor/useMonitors';
-import type { BillingInterval } from '@/types/models';
+import type { BillingInterval, SwitchPreview } from '@/types/models';
+import { formatDate } from './format';
 
-export type BillingAction = 'checkout' | 'cancel' | 'resume' | 'portal';
+export type BillingAction = 'checkout' | 'cancel' | 'resume' | 'portal' | 'switch' | 'keep';
 
 /** Billing actions with one shared "busy" flag, so only one request runs at a time. */
 export function useBillingActions() {
@@ -20,6 +21,32 @@ export function useBillingActions() {
             window.location.href = await getUrl();
         } catch (err) {
             toast.error(extractErrorMessage(err));
+            setPending(null);
+        }
+    };
+
+    /**
+     * The tab is opened before the request, while still inside the click:
+     * popup blockers catch a window opened after an await.
+     */
+    const openInNewTab = async (action: BillingAction, getUrl: () => Promise<string>): Promise<void> => {
+        const tab = window.open('', '_blank');
+        // The opened page must not be able to reach back into this one
+        if (tab) tab.opener = null;
+
+        setPending(action);
+        try {
+            const url = await getUrl();
+            if (tab) {
+                tab.location.href = url;
+            } else {
+                // Popups blocked anyway: fall back to the current tab
+                window.location.href = url;
+            }
+        } catch (err) {
+            tab?.close();
+            toast.error(extractErrorMessage(err));
+        } finally {
             setPending(null);
         }
     };
@@ -38,7 +65,7 @@ export function useBillingActions() {
     return {
         pending,
         subscribe: (interval: BillingInterval) => redirect('checkout', () => billingApi.createCheckout(interval)),
-        openPortal: () => redirect('portal', billingApi.createPortalSession),
+        openPortal: () => openInNewTab('portal', billingApi.createPortalSession),
         cancel: () =>
             update('cancel', async () => {
                 setUser(await billingApi.cancelSubscription());
@@ -48,6 +75,28 @@ export function useBillingActions() {
             update('resume', async () => {
                 setUser(await billingApi.resumeSubscription());
                 toast.success('Subscription resumed.');
+            }),
+        switchTo: (interval: BillingInterval, preview: SwitchPreview) =>
+            update('switch', async () => {
+                const user = await billingApi.switchInterval(
+                    interval,
+                    preview.type === 'immediate' ? preview.proration_date : undefined,
+                    preview.resumes_subscription,
+                );
+                setUser(user);
+
+                const effectiveAt = user.subscription?.pending_switch?.effective_at;
+                toast.success(
+                    preview.type === 'immediate'
+                        ? `You're on the ${interval} plan now.`
+                        : `Switch to ${interval} scheduled${effectiveAt ? ` for ${formatDate(effectiveAt)}` : ''}.`,
+                );
+            }),
+        keepCurrent: () =>
+            update('keep', async () => {
+                const user = await billingApi.cancelPendingSwitch();
+                setUser(user);
+                toast.success(`Scheduled switch dropped. You stay on the ${user.subscription?.interval ?? 'current'} plan.`);
             }),
     };
 }

@@ -9,6 +9,7 @@ import { PLAN_FEATURES, PRO_PRICES } from '@/features/user/billing/plans';
 import { useBillingActions, useCheckoutReturn } from '@/features/user/billing/useBilling';
 import { Button } from '@/components/ui/button';
 import { SubscriptionCard } from '@/features/user/billing/components/SubscriptionCard';
+import { SwitchIntervalDialog } from '@/features/user/billing/components/SwitchIntervalDialog';
 
 import {
     AlertDialog,
@@ -24,9 +25,11 @@ import {
 export function BillingPage() {
     const user = useAuthStore((s) => s.user);
     const activating = useCheckoutReturn();
-    const { pending, subscribe, cancel, resume, openPortal } = useBillingActions();
+    const { pending, subscribe, cancel, resume, openPortal, switchTo, keepCurrent } = useBillingActions();
     const [billingInterval, setBillingInterval] = useState<BillingInterval>('monthly');
     const [confirmCancel, setConfirmCancel] = useState(false);
+    const [switchOpen, setSwitchOpen] = useState(false);
+    const [switchTarget, setSwitchTarget] = useState<BillingInterval>('yearly');
 
     if (!user) return null;
 
@@ -57,6 +60,11 @@ export function BillingPage() {
                         onCancel={() => setConfirmCancel(true)}
                         onResume={resume}
                         onManage={openPortal}
+                        onSwitch={(target) => {
+                            setSwitchTarget(target);
+                            setSwitchOpen(true);
+                        }}
+                        onKeep={keepCurrent}
                     />
                 )}
 
@@ -106,6 +114,7 @@ export function BillingPage() {
                         <AlertDialogDescription>
                             You keep Pro until the end of the current billing period, then move to Free. Monitors beyond the Free limit will
                             be paused. You can resume any time before the period ends.
+                            {subscription?.pending_switch && ' Your scheduled switch to monthly billing will be dropped.'}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
@@ -122,6 +131,16 @@ export function BillingPage() {
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
+
+            <SwitchIntervalDialog
+                open={switchOpen}
+                onOpenChange={setSwitchOpen}
+                target={switchTarget}
+                onConfirm={(preview) => {
+                    setSwitchOpen(false);
+                    switchTo(switchTarget, preview);
+                }}
+            />
         </UserLayout>
     );
 }

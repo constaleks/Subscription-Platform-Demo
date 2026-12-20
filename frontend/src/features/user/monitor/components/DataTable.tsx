@@ -10,11 +10,13 @@ import {
     useTable,
     type SortingState,
 } from '@tanstack/react-table';
+import { Link } from 'react-router-dom';
 import { ChevronLeftIcon, ChevronRightIcon, EllipsisVerticalIcon, PauseIcon, PencilIcon, PlayIcon, Trash2Icon } from 'lucide-react';
 
-import type { Monitor, MonitorStatus } from '@/types/models';
-import { useNow } from '@/hooks/use-now';
-import { Badge } from '@/components/ui/badge';
+import type { Monitor } from '@/types/models';
+import { RelativeTime } from '@/components/user/RelativeTime';
+import { formatInterval } from '@/lib/format';
+import { MonitorStatusBadge } from './MonitorStatusBadge';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -34,12 +36,6 @@ const features = tableFeatures({
 
 const columnHelper = createColumnHelper<typeof features, Monitor>();
 
-const statusStyles: Record<MonitorStatus, string> = {
-    up: 'bg-green-500',
-    down: 'bg-red-500',
-    pending: 'bg-muted-foreground',
-};
-
 export interface MonitorActions {
     onEdit: (monitor: Monitor) => void;
     onDelete: (monitor: Monitor) => void;
@@ -53,7 +49,11 @@ const createColumns = (actions: MonitorActions) =>
     columnHelper.columns([
         columnHelper.accessor('name', {
             header: 'Name',
-            cell: ({ row }) => <span className="font-medium">{row.original.name}</span>,
+            cell: ({ row }) => (
+                <Link to={`/view/${row.original.id}`} className="font-medium hover:underline">
+                    {row.original.name}
+                </Link>
+            ),
         }),
         columnHelper.accessor('url', {
             header: 'URL',
@@ -69,18 +69,7 @@ const createColumns = (actions: MonitorActions) =>
         }),
         columnHelper.accessor('status', {
             header: 'Status',
-            cell: ({ row }) => {
-                const { status, consecutive_failures } = row.original;
-                return (
-                    <Badge variant="outline" className="gap-1.5 px-1.5 capitalize">
-                        <span className={`size-2 rounded-full ${statusStyles[status]}`} />
-                        {status}
-                        {status === 'down' && consecutive_failures > 1 && (
-                            <span className="text-muted-foreground">×{consecutive_failures}</span>
-                        )}
-                    </Badge>
-                );
-            },
+            cell: ({ row }) => <MonitorStatusBadge status={row.original.status} consecutiveFailures={row.original.consecutive_failures} />,
         }),
         columnHelper.accessor('is_active', {
             header: 'Active',
@@ -98,12 +87,12 @@ const createColumns = (actions: MonitorActions) =>
         }),
         columnHelper.accessor('last_checked_at', {
             header: 'Last check',
-            cell: ({ row }) => <DateCell value={row.original.last_checked_at} fallback="Never" />,
+            cell: ({ row }) => <RelativeTime value={row.original.last_checked_at} fallback="Never" />,
         }),
         columnHelper.accessor('next_check_at', {
             header: 'Next check',
             // The scheduler runs once a minute, so a due check can sit in the past for up to ~60s
-            cell: ({ row }) => (row.original.is_active ? <DateCell value={row.original.next_check_at} overdueLabel="Due now" /> : '—'),
+            cell: ({ row }) => (row.original.is_active ? <RelativeTime value={row.original.next_check_at} overdueLabel="Due now" /> : '—'),
         }),
         columnHelper.display({
             id: 'actions',
@@ -230,47 +219,4 @@ export function DataTable({ data, actions }: { data: Monitor[]; actions: Monitor
             )}
         </div>
     );
-}
-
-interface DateCellProps {
-    value: string | null;
-    fallback?: string;
-    /** Shown instead of "x seconds ago" once a future timestamp has passed. */
-    overdueLabel?: string;
-}
-
-function DateCell({ value, fallback = '—', overdueLabel }: DateCellProps) {
-    // Re-renders this cell every second so the relative label stays current
-    const now = useNow();
-
-    if (!value) {
-        return <span className="text-muted-foreground">{fallback}</span>;
-    }
-
-    const date = new Date(value);
-    const isOverdue = overdueLabel !== undefined && date.getTime() <= now;
-
-    return (
-        <time dateTime={value} title={date.toLocaleString()}>
-            {isOverdue ? overdueLabel : formatRelative(date, now)}
-        </time>
-    );
-}
-
-const relativeFormatter = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
-
-function formatRelative(date: Date, now: number): string {
-    const seconds = Math.round((date.getTime() - now) / 1000);
-    const abs = Math.abs(seconds);
-
-    if (abs < 60) return relativeFormatter.format(seconds, 'second');
-    if (abs < 3600) return relativeFormatter.format(Math.round(seconds / 60), 'minute');
-    if (abs < 86400) return relativeFormatter.format(Math.round(seconds / 3600), 'hour');
-    return relativeFormatter.format(Math.round(seconds / 86400), 'day');
-}
-
-function formatInterval(seconds: number): string {
-    if (seconds % 3600 === 0) return `${seconds / 3600}h`;
-    if (seconds % 60 === 0) return `${seconds / 60}m`;
-    return `${seconds}s`;
 }

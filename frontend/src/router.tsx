@@ -7,6 +7,7 @@ import { DashboardPage } from '@/routes/user/dashboard/DashboardPage';
 import { CreateMonitorPage } from './routes/user/monitor/CreateMonitorPage';
 import { IndexMonitorPage } from './routes/user/monitor/IndexMonitorPage';
 import { EditMonitorPage } from './routes/user/monitor/EditMonitorPage';
+import { ShowMonitorPage } from './routes/user/monitor/ShowMonitorPage';
 import { BillingPage } from './routes/user/billing/BillingPage';
 
 export const router = createBrowserRouter([
@@ -24,6 +25,7 @@ export const router = createBrowserRouter([
             { path: '/dashboard', element: <DashboardPage /> },
             { path: '/create', element: <CreateMonitorPage /> },
             { path: '/view', element: <IndexMonitorPage /> },
+            { path: '/view/:id', element: <ShowMonitorPage /> },
             { path: '/edit/:id', element: <EditMonitorPage /> },
             { path: '/billing', element: <BillingPage /> },
         ],

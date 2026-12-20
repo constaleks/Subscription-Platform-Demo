@@ -97,7 +97,7 @@ Use any future expiry date, any 3-digit CVC and any postal code.
 - [x] Monitors CRUD + scheduled checks
 - [x] Incidents + notifications
 - [x] Real-time updates (Reverb)
-- [ ] Stripe subscriptions (Cashier) + plan limits
+- [x] Stripe subscriptions (Cashier) + plan limits
 - [ ] Redis + Horizon
 - [ ] Public status pages
 

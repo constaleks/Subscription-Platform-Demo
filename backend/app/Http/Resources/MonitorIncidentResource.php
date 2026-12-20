@@ -23,6 +23,11 @@ class MonitorIncidentResource extends JsonResource
             'error_type' => $this->error_type,
             'error_type_label' => $this->error_type?->label(),
             'error_message' => $this->error_message,
+            // Only on the account-wide list
+            'monitor' => $this->whenLoaded('monitor', fn () => [
+                'id' => $this->monitor->id,
+                'name' => $this->monitor->name,
+            ]),
         ];
     }
 }

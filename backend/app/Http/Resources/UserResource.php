@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\BillingPrices;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -40,15 +41,18 @@ class UserResource extends JsonResource
             return null;
         }
 
-        $interval = array_search($subscription->stripe_price, [
-            'monthly' => config('plans.pro.stripe_price_monthly'),
-            'yearly' => config('plans.pro.stripe_price_yearly'),
-        ], true);
+        $prices = app(BillingPrices::class);
+        $interval = $prices->intervalOf($subscription->stripe_price);
 
         return [
-            'interval' => $interval ?: null,
+            'interval' => $interval,
             'on_grace_period' => $subscription->onGracePeriod(),
             'ends_at' => $subscription->ends_at,
+            'switchable' => $interval !== null && $subscription->hasSinglePrice(),
+            'pending_switch' => $subscription->hasPendingSwitch() ? [
+                'interval' => $prices->intervalOf($subscription->scheduled_price),
+                'effective_at' => $subscription->scheduled_at,
+            ] : null,
         ];
     }
 }

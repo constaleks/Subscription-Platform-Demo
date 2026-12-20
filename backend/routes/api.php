@@ -8,6 +8,9 @@ use App\Http\Controllers\MonitorCheckController;
 use App\Http\Controllers\MonitorIncidentController;
 use App\Http\Controllers\MonitorStatsController;
 use App\Http\Controllers\BillingController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\IncidentController;
+use App\Http\Controllers\MonitorPerformanceController;
 
 Route::prefix('v1')->group(function () {
     Route::prefix('auth')->group(function () {
@@ -21,6 +24,9 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::middleware('auth:sanctum')->group(function () {
+        Route::get('dashboard', DashboardController::class);
+        Route::get('incidents', [IncidentController::class, 'index']);
+
         Route::apiResource('monitors', MonitorController::class);
 
         Route::prefix('monitors/{monitor}')->group(function () {
@@ -30,6 +36,7 @@ Route::prefix('v1')->group(function () {
             Route::get('checks', [MonitorCheckController::class, 'index']);
             Route::get('incidents', [MonitorIncidentController::class, 'index']);
             Route::get('stats', MonitorStatsController::class);
+            Route::get('performance', MonitorPerformanceController::class);
         });
 
         Route::prefix('billing')->middleware('throttle:10,1')->group(function () {
@@ -37,6 +44,10 @@ Route::prefix('v1')->group(function () {
             Route::post('cancel', [BillingController::class, 'cancel']);
             Route::post('resume', [BillingController::class, 'resume']);
             Route::post('portal', [BillingController::class, 'portal']);
+
+            Route::get('switch-preview', [BillingController::class, 'switchPreview']);
+            Route::post('switch', [BillingController::class, 'switch']);
+            Route::delete('switch', [BillingController::class, 'cancelSwitch']);
         });
     });
 });

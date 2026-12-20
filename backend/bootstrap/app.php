@@ -4,6 +4,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Stripe\Exception\ApiErrorException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -19,6 +20,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Stripe outages and unexpected API errors: logged in full, a generic message for the user
+        $exceptions->render(function (ApiErrorException $e, Request $request) {
+            if ($request->is('api/*')) {
+                return response()->json(['message' => 'The payment provider returned an error. Please try again later.'], 502);
+            }
+        });
     })
     ->withBroadcasting(
         __DIR__.'/../routes/channels.php',

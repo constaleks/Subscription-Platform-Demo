@@ -23,7 +23,32 @@ export interface Subscription {
     interval: BillingInterval | null;
     on_grace_period: boolean;
     ends_at: string | null;
+    switchable: boolean;
+    pending_switch: PendingSwitch | null;
 }
+
+export interface PendingSwitch {
+    interval: BillingInterval | null;
+    effective_at: string | null;
+}
+
+export type SwitchPreview =
+    | {
+          type: 'immediate';
+          amount_due: number;
+          currency: string;
+          formatted: string;
+          price_formatted: string;
+          credit_formatted: string | null;
+          proration_date: number;
+          resumes_subscription: boolean;
+      }
+    | {
+          type: 'scheduled';
+          effective_at: string | null;
+          price_formatted: string;
+          resumes_subscription: boolean;
+      };
 
 export type MonitorStatus = 'pending' | 'up' | 'down';
 export type HttpMethod = 'GET' | 'HEAD';
@@ -64,4 +89,58 @@ export interface MonitorCheckedEvent {
     monitor: Monitor;
     check: MonitorCheck;
     previous_status: MonitorStatus;
+}
+
+export interface CheckTotals {
+    checks_total: number;
+    checks_failed: number;
+    uptime_percent: number | null;
+    avg_response_ms: number | null;
+}
+
+export interface PeriodTotals extends CheckTotals {
+    incidents: number;
+    downtime_seconds: number;
+}
+
+export interface PerformanceBucket extends CheckTotals {
+    from: string;
+}
+
+export interface MonitorPerformance extends CheckTotals {
+    id: number;
+    name: string;
+}
+
+export interface PerformanceStats {
+    available_days: number[];
+    days: number;
+    from: string;
+    to: string;
+    current: PeriodTotals;
+    /** null when the period before is older than the plan's history */
+    previous: PeriodTotals | null;
+    series: PerformanceBucket[];
+    /** Dashboard only */
+    monitors?: MonitorPerformance[];
+}
+
+/** One row of /monitors/{id}/stats: a fixed window, e.g. the last 7 days */
+export interface StatsWindow extends PeriodTotals {
+    days: number;
+    from: string;
+    checks_up: number;
+}
+
+export interface Incident {
+    id: number;
+    started_at: string;
+    resolved_at: string | null;
+    is_ongoing: boolean;
+    duration_seconds: number;
+    error_type: ErrorType | null;
+    error_type_label: string | null;
+    error_message: string | null;
+    /** Account-wide list only */
+    monitor?: { id: number; name: string };
 }

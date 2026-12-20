@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\Incident;
 use App\Models\Monitor;
+use App\Support\Availability;
+use App\Support\StatsWindows;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -13,13 +15,8 @@ use Illuminate\Support\Collection;
  */
 class MonitorStats
 {
-    /** Windows offered to every plan, cut down to the plan's retention */
-    private const WINDOW_DAYS = [1, 7, 30, 90];
-
     /**
-     * One entry per window, shortest first. Windows longer than the retention are
-     * dropped (checks older than that are not shown), and the retention itself is
-     * always included, so a 3-day free plan gets [1, 3].
+     * One entry per window the plan can look at (see StatsWindows), shortest first.
      *
      * @return list<array{days: int, from: string, checks_total: int, checks_up: int, uptime_percent: ?float, avg_response_ms: ?int, incidents: int, downtime_seconds: int}>
      */
@@ -27,10 +24,7 @@ class MonitorStats
     {
         $now = now();
 
-        $windows = collect(self::WINDOW_DAYS)
-            ->filter(fn (int $days) => $days < $retentionDays)
-            ->push($retentionDays)
-            ->values();
+        $windows = collect(StatsWindows::forRetention($retentionDays));
 
         // One query for all windows: every incident that overlaps the longest one
         $incidents = $this->incidentsSince($monitor, $now->copy()->subDays($windows->max()));
@@ -43,7 +37,7 @@ class MonitorStats
                     'days' => $days,
                     'from' => $from->toIso8601String(),
                     ...$this->checkStats($monitor, $from),
-                    ...$this->downtimeStats($incidents, $from, $now),
+                    ...Availability::downtime($incidents, $from, $now),
                 ];
             })
             ->all();
@@ -68,9 +62,7 @@ class MonitorStats
         return [
             'checks_total' => $total,
             'checks_up' => $up,
-            // null instead of 0 or 100 when nothing was checked yet: "no data" is not "down"
-            // Floored, not rounded, so a single failure never shows as 100%
-            'uptime_percent' => $total > 0 ? floor($up / $total * 10000) / 100 : null,
+            'uptime_percent' => Availability::uptimePercent($up, $total),
             // AVG ignores checks without a response time (timeouts, DNS errors...)
             'avg_response_ms' => $row->avg_response_ms !== null ? (int) round($row->avg_response_ms) : null,
         ];
@@ -80,31 +72,7 @@ class MonitorStats
     private function incidentsSince(Monitor $monitor, Carbon $from): Collection
     {
         return $monitor->incidents()
-            ->where(fn ($query) => $query->whereNull('resolved_at')->orWhere('resolved_at', '>', $from))
+            ->overlapping($from)
             ->get(['id', 'started_at', 'resolved_at']);
-    }
-
-    /**
-     * Incidents are clipped to the window: an outage that began before it
-     * only counts from the window start, an open one until now.
-     *
-     * @param  Collection<int, Incident>  $incidents
-     * @return array{incidents: int, downtime_seconds: int}
-     */
-    private function downtimeStats(Collection $incidents, Carbon $from, Carbon $now): array
-    {
-        $inWindow = $incidents->filter(fn (Incident $incident) => ($incident->resolved_at ?? $now)->gt($from));
-
-        $seconds = $inWindow->sum(function (Incident $incident) use ($from, $now) {
-            $start = max($incident->started_at->getTimestamp(), $from->getTimestamp());
-            $end = ($incident->resolved_at ?? $now)->getTimestamp();
-
-            return max(0, $end - $start);
-        });
-
-        return [
-            'incidents' => $inWindow->count(),
-            'downtime_seconds' => (int) $seconds,
-        ];
     }
 }
