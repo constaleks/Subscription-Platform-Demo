@@ -46,6 +46,11 @@ class MonitorChecked implements ShouldBroadcast
         return 'monitor.checked';
     }
 
+    public function broadcastQueue(): string
+    {
+        return 'broadcasts';
+    }
+
     public function broadcastWith(): array
     {
         return [

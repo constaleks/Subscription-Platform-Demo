@@ -7,6 +7,8 @@ x-php: &php
     depends_on:
         db:
             condition: service_healthy
+        redis:
+            condition: service_healthy
     env_file:
         - path: ./backend/.env
           required: false
@@ -53,6 +55,19 @@ services:
             timeout: 5s
             retries: 10
 
+    redis:
+        image: redis:8-alpine
+        restart: always
+        command: redis-server --appendonly yes --appendfsync everysec
+        volumes:
+            - uptime_redis_data:/data
+        container_name: uptime_redis
+        healthcheck:
+            test: ['CMD', 'redis-cli', 'ping']
+            interval: 5s
+            timeout: 5s
+            retries: 10
+
     pgadmin:
         image: dpage/pgadmin4:9
         restart: always
@@ -85,9 +100,10 @@ services:
             - -c
             - >
               until [ -f vendor/autoload.php ]; do sleep 2; done;
-              exec php artisan queue:listen
-              --queue=checks-high,checks-low,notifications,default
-              --tries=3 --timeout=60
+              exec php artisan horizon
+        restart: unless-stopped
+        # Lets a running check (up to 90s) finish on stop/restart
+        stop_grace_period: 100s
         container_name: uptime_queue
 
     scheduler:
@@ -120,3 +136,4 @@ services:
 volumes:
     uptime_db_data:
     uptime_pgadmin_data:
+    uptime_redis_data:

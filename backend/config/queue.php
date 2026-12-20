@@ -68,9 +68,12 @@ return [
             'driver' => 'redis',
             'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
             'queue' => env('REDIS_QUEUE', 'default'),
-            'retry_after' => (int) env('REDIS_QUEUE_RETRY_AFTER', 90),
-            'block_for' => null,
-            'after_commit' => false,
+            // Must exceed the longest job timeout (CheckMonitorJob: 90s), or a running job is handed out again
+            'retry_after' => (int) env('REDIS_QUEUE_RETRY_AFTER', 120),
+            // Idle workers wait up to 1s for the next job instead of polling
+            'block_for' => 1,
+            // Like the database queue: a job dispatched inside a transaction is pushed only once it commits
+            'after_commit' => true,
         ],
 
         'deferred' => [

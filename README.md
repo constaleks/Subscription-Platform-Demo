@@ -8,7 +8,7 @@ Uptime monitoring SaaS demo built with Laravel 13 + React 19. Stripe recurring s
 
 - Authentication (Laravel Sanctum)
 - Uptime monitors: HTTP checks with configurable interval, timeout and expected status
-- Scheduled dispatching of checks (Laravel Scheduler) and queued processing (Laravel Queues)
+- Scheduled dispatching of checks (Laravel Scheduler) and queued processing on Redis
 - Per-user subscription plans with recurring billing: **Free** and **Pro**
 - Stripe Checkout + Customer Portal via Laravel Cashier
 - Plan-based limits (monitor count, check interval, history retention)
@@ -47,16 +47,27 @@ The app runs entirely in Docker: backend, frontend, database, workers and WebSoc
 | --------------------------- | ------------------ | ---------------------------------------- | ----------- |
 | nginx                       | `uptime_nginx`     | Web server                               | 8876 → 80   |
 | app                         | `uptime_app`       | PHP-FPM (Laravel)                        | –           |
-| queue                       | `uptime_queue`     | Queue worker (`queue:listen`)            | –           |
+| queue                       | `uptime_queue`     | Queue workers (Laravel Horizon)          | –           |
 | scheduler                   | `uptime_scheduler` | Task scheduler (`schedule:work`)         | –           |
 | reverb                      | `uptime_reverb`    | WebSocket server (Laravel Reverb)        | 8080 → 8080 |
 | db                          | `uptime_db`        | PostgreSQL 17                            | 8101 → 5432 |
+| redis                       | `uptime_redis`     | Redis 8: queues, cache, sessions         | –           |
 | pgadmin                     | `uptime_pgadmin`   | Database GUI                             | 8102 → 80   |
 | node                        | `uptime_node`      | Vite dev server (React frontend)         | 5173 → 5173 |
 | mailpit                     | `uptime_mailpit`   | Catches outgoing emails                  | 8025 → 8025 |
 | stripe _(profile `stripe`)_ | `uptime_stripe`    | Stripe CLI, forwards webhooks to `nginx` | –           |
 
 The React SPA communicates with the Laravel API over HTTP and subscribes to Reverb over WebSocket for real-time updates.
+
+### Queues
+
+Jobs run on Redis and are processed by Laravel Horizon in the `queue` container:
+
+- `checks`: `checks-high` (Pro) before `checks-low` (Free), 1–3 workers locally
+- `notifications`: incident emails, then anything on `default`
+- `broadcasts`: real-time updates sent to Reverb
+
+Horizon dashboard: http://localhost:8876/horizon (local environment only). Workers keep code in memory, so restart them after changing a job, event or notification: `docker compose restart queue`. Set `HORIZON_NOTIFY_EMAIL` in `backend/.env` to get long-wait alerts (Mailpit catches them locally).
 
 ## Project Structure
 
@@ -98,7 +109,7 @@ Use any future expiry date, any 3-digit CVC and any postal code.
 - [x] Incidents + notifications
 - [x] Real-time updates (Reverb)
 - [x] Stripe subscriptions (Cashier) + plan limits
-- [ ] Redis + Horizon
+- [x] Redis + Horizon
 - [ ] Public status pages
 
 ## Disclaimer

@@ -16,6 +16,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         zip \
     && rm -rf /var/lib/apt/lists/*
 
+RUN pecl install redis \
+    && docker-php-ext-enable redis \
+    && rm -rf /tmp/pear
+
 COPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer
 
 # Containers run as the host UID, which has no home directory in this image.

@@ -12,9 +12,11 @@ use App\Models\MonitorCheck;
 use App\Models\User;
 use App\Services\MonitorChecker;
 use App\Support\CheckResult;
+use Illuminate\Broadcasting\BroadcastEvent;
 use Illuminate\Broadcasting\BroadcastManager;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery\MockInterface;
 use Tests\TestCase;
@@ -134,6 +136,17 @@ class MonitorBroadcastTest extends TestCase
         $this->assertSame('down', $payload['previous_status']);
         // Same resource as the REST API, so secrets stay out of the socket too
         $this->assertArrayNotHasKey('request_headers', $payload['monitor']);
+    }
+
+    public function test_broadcast_is_queued_on_its_own_queue(): void
+    {
+        // Only the broadcast: dispatchSync goes through the queue too, and the check job must really run
+        Queue::fake([BroadcastEvent::class]);
+        $this->fakeChecks($this->success());
+
+        $this->runCheck();
+
+        Queue::assertPushedOn('broadcasts', BroadcastEvent::class, fn (BroadcastEvent $job) => $job->event instanceof MonitorChecked);
     }
 
     /**
