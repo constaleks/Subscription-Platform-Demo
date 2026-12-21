@@ -144,3 +144,61 @@ export interface Incident {
     /** Account-wide list only */
     monitor?: { id: number; name: string };
 }
+
+export interface StatusPageMonitor {
+    id: number;
+    name: string;
+    /** Shown to visitors instead of the name when set */
+    display_name: string | null;
+}
+
+/** The owner's own page, as the settings screen edits it */
+export interface OwnStatusPage {
+    title: string;
+    slug: string;
+    description: string | null;
+    is_published: boolean;
+    monitors: StatusPageMonitor[];
+    updated_at: string;
+}
+
+export type OverallStatus = 'operational' | 'partial_outage' | 'major_outage' | 'no_data';
+export type StatusBarLevel = 'operational' | 'minor' | 'major' | 'no_data';
+export type StatusBucket = 'hour' | 'day';
+
+/** One UTC hour or day of a monitor's history */
+export interface StatusBar {
+    from: string;
+    uptime_percent: number | null;
+    downtime_seconds: number;
+    level: StatusBarLevel;
+}
+
+export interface PublicMonitor {
+    name: string;
+    status: MonitorStatus | 'paused';
+    uptime_percent: number | null;
+    bars: StatusBar[];
+}
+
+export interface PublicIncident {
+    monitor: string;
+    started_at: string;
+    resolved_at: string | null;
+}
+
+/** What visitors see: public names, statuses and times, no URLs or error details */
+export interface PublicStatusPage {
+    title: string;
+    description: string | null;
+    is_published: boolean;
+    status: OverallStatus;
+    generated_at: string;
+    window: {
+        bucket: StatusBucket;
+        from: string;
+        incident_days: number;
+    };
+    monitors: PublicMonitor[];
+    incidents: PublicIncident[];
+}

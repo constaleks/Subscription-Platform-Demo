@@ -58,6 +58,29 @@ class PerformanceStats
         ];
     }
 
+    /**
+     * Totals per monitor in $count buckets of $size seconds from $from, which the caller aligns
+     * (a status page uses UTC midnight or the hour). Buckets without checks are left out.
+     *
+     * @param  list<int>  $ids
+     * @return array<int, array<int, array<string, mixed>>> monitor id => bucket index => totals
+     */
+    public function bucketsPerMonitor(array $ids, CarbonInterface $from, int $size, int $count): array
+    {
+        $bucket = $this->bucketExpression($from->getTimestamp(), $size);
+        $to = $from->copy()->addSeconds($size * $count);
+
+        return $this->aggregate($this->checks($ids, $from, $to)->addSelect('monitor_id')->selectRaw("{$bucket} AS bucket"))
+            ->groupBy('monitor_id', 'bucket')
+            ->get()
+            ->groupBy(fn (object $row) => (int) $row->monitor_id)
+            ->map(fn ($rows) => $rows
+                ->keyBy(fn (object $row) => (int) $row->bucket)
+                ->map(fn (object $row) => $this->summarize($row))
+                ->all())
+            ->all();
+    }
+
     /** @param  list<int>  $ids */
     private function totals(array $ids, CarbonInterface $from, CarbonInterface $to): array
     {

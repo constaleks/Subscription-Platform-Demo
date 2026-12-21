@@ -110,7 +110,7 @@ Use any future expiry date, any 3-digit CVC and any postal code.
 - [x] Real-time updates (Reverb)
 - [x] Stripe subscriptions (Cashier) + plan limits
 - [x] Redis + Horizon
-- [ ] Public status pages
+- [x] Public status pages
 
 ## Disclaimer
 

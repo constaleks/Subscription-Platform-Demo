@@ -9,9 +9,12 @@ import { IndexMonitorPage } from './routes/user/monitor/IndexMonitorPage';
 import { EditMonitorPage } from './routes/user/monitor/EditMonitorPage';
 import { ShowMonitorPage } from './routes/user/monitor/ShowMonitorPage';
 import { BillingPage } from './routes/user/billing/BillingPage';
+import { StatusPageSettingsPage } from './routes/user/status-page/StatusPageSettingsPage';
+import { PublicStatusPage } from './routes/public/PublicStatusPage';
 
 export const router = createBrowserRouter([
     { path: '/', element: <Navigate to="/dashboard" replace /> },
+    { path: '/status/:slug', element: <PublicStatusPage /> }, // public
     {
         element: <GuestRoute />,
         children: [
@@ -28,6 +31,7 @@ export const router = createBrowserRouter([
             { path: '/view/:id', element: <ShowMonitorPage /> },
             { path: '/edit/:id', element: <EditMonitorPage /> },
             { path: '/billing', element: <BillingPage /> },
+            { path: '/status-page', element: <StatusPageSettingsPage /> },
         ],
     },
 ]);

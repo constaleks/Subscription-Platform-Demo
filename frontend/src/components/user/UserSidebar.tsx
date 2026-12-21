@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { CommandIcon, LayoutDashboardIcon, LayersPlus, ChartNoAxesColumn, CreditCardIcon } from 'lucide-react';
+import { CommandIcon, LayoutDashboardIcon, LayersPlus, ChartNoAxesColumn, CreditCardIcon, GlobeIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { UserMenu } from './UserMenu';
 import { Button } from '../ui/button';
@@ -7,6 +7,7 @@ import { Button } from '../ui/button';
 const navItems = [
     { title: 'Dashboard', to: '/dashboard', icon: LayoutDashboardIcon },
     { title: 'Monitors', to: '/view', icon: ChartNoAxesColumn },
+    { title: 'Status page', to: '/status-page', icon: GlobeIcon },
     { title: 'Billing', to: '/billing', icon: CreditCardIcon },
 ];
 

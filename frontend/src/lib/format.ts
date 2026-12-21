@@ -53,15 +53,18 @@ export function formatMs(ms: number | null): string {
     return ms >= 10_000 ? `${(ms / 1000).toFixed(1)} s` : `${ms.toLocaleString()} ms`;
 }
 
-/** "14 Dec, 10:02" */
-export function formatDateTime(iso: string, options: { seconds?: boolean } = {}): string {
-    return new Date(iso).toLocaleString(undefined, {
+/** "14 Dec, 10:02"; with utc: "14 Dec, 10:02 UTC" */
+export function formatDateTime(iso: string, options: { seconds?: boolean; utc?: boolean } = {}): string {
+    const text = new Date(iso).toLocaleString(undefined, {
         day: 'numeric',
         month: 'short',
         hour: '2-digit',
         minute: '2-digit',
         ...(options.seconds ? { second: '2-digit' } : {}),
+        ...(options.utc ? { timeZone: 'UTC' } : {}),
     });
+
+    return options.utc ? `${text} UTC` : text;
 }
 
 /** "24 hours", "7 days" */

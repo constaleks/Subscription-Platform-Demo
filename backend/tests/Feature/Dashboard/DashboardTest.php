@@ -8,6 +8,7 @@ use App\Models\MonitorCheck;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * The dashboard and the per-monitor performance endpoint share PerformanceStats.
@@ -48,7 +49,7 @@ class DashboardTest extends TestCase
 
     public function test_guest_cannot_see_stats(): void
     {
-        auth()->forgetGuards();
+        Auth::forgetGuards();
 
         $this->getJson('/api/v1/dashboard')->assertUnauthorized();
         $this->getJson('/api/v1/incidents')->assertUnauthorized();

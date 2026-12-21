@@ -14,7 +14,7 @@ class MonitorPolicy
 
         return $user->monitors()->count() < $plan->maxMonitors()
             ? Response::allow()
-            : Response::deny("Your {$plan->value} allows up to {$plan->maxMonitors()} monitors. Delete one.");
+            : Response::deny("Your {$plan->value} plan allows up to {$plan->maxMonitors()} monitors. Delete one.");
     }
 
     public function view(User $user, Monitor $monitor): Response

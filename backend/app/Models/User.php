@@ -11,6 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Cashier\Billable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use App\Enums\Plan;
 
 #[Fillable(['name', 'email', 'password'])]
@@ -36,6 +37,11 @@ class User extends Authenticatable
     public function monitors(): HasMany
     {
         return $this->hasMany(Monitor::class);
+    }
+
+    public function statusPage(): HasOne
+    {
+        return $this->hasOne(StatusPage::class);
     }
 
     public function plan(): Plan

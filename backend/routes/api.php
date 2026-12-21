@@ -11,8 +11,14 @@ use App\Http\Controllers\BillingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\MonitorPerformanceController;
+use App\Http\Controllers\PublicStatusPageController;
+use App\Http\Controllers\StatusPageController;
 
 Route::prefix('v1')->group(function () {
+    Route::get('public/status-pages/{slug}', PublicStatusPageController::class)
+        ->where('slug', '[a-z0-9-]+')
+        ->middleware('throttle:status-page');
+
     Route::prefix('auth')->group(function () {
         Route::post('register', [AuthController::class, 'register'])->middleware('throttle:10,1');
         Route::post('login', [AuthController::class, 'login'])->middleware('throttle:6,1');
@@ -28,6 +34,7 @@ Route::prefix('v1')->group(function () {
         Route::get('incidents', [IncidentController::class, 'index']);
 
         Route::apiResource('monitors', MonitorController::class);
+        Route::apiSingleton('status-page', StatusPageController::class)->creatable();
 
         Route::prefix('monitors/{monitor}')->group(function () {
             Route::post('pause', [MonitorController::class, 'pause']);

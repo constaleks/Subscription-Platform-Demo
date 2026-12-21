@@ -1,10 +1,10 @@
 import { useState, type ChangeEvent, type SubmitEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { isAxiosError } from 'axios';
 import { PlusIcon, Trash2Icon } from 'lucide-react';
 import { useAuthStore } from '@/features/user/auth/authStore';
 import { toast } from 'sonner';
 import { createMonitor, updateMonitor, type CreateMonitorPayload } from '@/api/user/monitor';
+import { extractFieldErrors } from '@/lib/errors';
 import type { HttpMethod, Monitor } from '@/types/models';
 
 import { cn } from 'cn';
@@ -122,7 +122,7 @@ export function MonitorForm({ monitor, className, ...props }: MonitorFormProps) 
             }
             navigate('/view');
         } catch (err) {
-            const { message, errors } = extractErrors(err);
+            const { message, errors } = extractFieldErrors(err);
             setError(message);
             setFieldErrors(errors);
         } finally {
@@ -318,19 +318,4 @@ function formatInterval(seconds: number): string {
     if (minutes < 60) return minutes === 1 ? 'Every minute' : `Every ${minutes} minutes`;
     const hours = minutes / 60;
     return hours === 1 ? 'Every hour' : `Every ${hours} hours`;
-}
-
-function extractErrors(err: unknown): { message: string | null; errors: FieldErrors } {
-    if (isAxiosError<{ message?: string; errors?: Record<string, string[]> }>(err)) {
-        const data = err.response?.data;
-
-        if (data?.errors) {
-            const errors = Object.fromEntries(Object.entries(data.errors).map(([key, messages]) => [key, messages[0]]));
-            return { message: null, errors };
-        }
-
-        return { message: data?.message ?? 'Something went wrong. Please try again.', errors: {} };
-    }
-
-    return { message: 'Something went wrong. Please try again.', errors: {} };
 }
