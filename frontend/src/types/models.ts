@@ -15,6 +15,7 @@ export interface User {
     plan: Plan;
     subscription: Subscription | null;
     monitors_count: number;
+    status_page: { slug: string; is_published: boolean } | null;
 }
 
 export type BillingInterval = 'monthly' | 'yearly';

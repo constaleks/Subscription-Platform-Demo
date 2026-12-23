@@ -11,6 +11,6 @@ export const PRO_PRICES: Record<BillingInterval, { amount: string; period: strin
 };
 
 export const PLAN_FEATURES: Record<PlanKey, string[]> = {
-    free: ['3 monitors', 'Checks every 15 minutes', '3 days of history', 'Email alerts'],
-    pro: ['50 monitors', 'Checks every 5 minutes', '90 days of history', 'Email alerts', 'Priority check queue'],
+    free: ['3 monitors', 'Checks every 15 minutes', '3 days of history', 'Email alerts', 'Public status page'],
+    pro: ['50 monitors', 'Checks every 5 minutes', '90 days of history', 'Email alerts', 'Public status page', 'Priority check queue'],
 };

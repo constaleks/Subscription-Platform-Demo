@@ -1,10 +1,9 @@
 import { useEffect, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { SearchXIcon, TriangleAlertIcon, type LucideIcon } from 'lucide-react';
+import { Loader2Icon, SearchXIcon, TriangleAlertIcon, type LucideIcon } from 'lucide-react';
 
 import type { PublicStatusPage as StatusPageData } from '@/types/models';
-import { useSystemTheme } from '@/hooks/use-system-theme';
-import { FullPageLoader } from '@/components/user/PageLoader';
+import { SiteLayout } from '@/components/layout/SiteLayout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { usePublicStatusPage } from '@/features/public/status-page/usePublicStatusPage';
@@ -17,10 +16,12 @@ const APP_TITLE = 'Uptime Monitoring';
 
 export function PublicStatusPage() {
     const { slug = '' } = useParams();
-    useSystemTheme();
 
-    // Keyed, so another address starts from a clean state
-    return <StatusPageScreen key={slug} slug={slug} />;
+    return (
+        <SiteLayout>
+            <StatusPageScreen key={slug} slug={slug} />
+        </SiteLayout>
+    );
 }
 
 function StatusPageScreen({ slug }: { slug: string }) {
@@ -36,10 +37,14 @@ function StatusPageScreen({ slug }: { slug: string }) {
         };
     }, [title]);
 
-    if (state === 'loading') return <FullPageLoader />;
-
     let content;
-    if (page) {
+    if (state === 'loading') {
+        content = (
+            <div className="flex flex-1 items-center justify-center" role="status" aria-label="Loading">
+                <Loader2Icon className="size-8 animate-spin text-muted-foreground" />
+            </div>
+        );
+    } else if (page) {
         content = <StatusPageContent page={page} />;
     } else if (state === 'not_found') {
         content = <Notice icon={SearchXIcon} title="Status page not found" text="This page doesn't exist or isn't published." />;
@@ -53,12 +58,7 @@ function StatusPageScreen({ slug }: { slug: string }) {
         );
     }
 
-    return (
-        <div className="flex min-h-svh flex-col">
-            <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8 sm:py-12">{content}</main>
-            <footer className="pb-8 text-center text-xs text-muted-foreground">Powered by {APP_TITLE}</footer>
-        </div>
-    );
+    return <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8 sm:py-12">{content}</div>;
 }
 
 function StatusPageContent({ page }: { page: StatusPageData }) {

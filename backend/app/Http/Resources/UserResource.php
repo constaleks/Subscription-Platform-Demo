@@ -30,6 +30,7 @@ class UserResource extends JsonResource
             ],
             'subscription' => $this->subscriptionSummary(),
             'monitors_count' => $this->monitors()->count(),
+            'status_page' => $this->statusPage?->only(['slug', 'is_published']),
         ];
     }
 

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { RouterProvider } from 'react-router-dom';
+import { ThemeProvider } from 'next-themes';
 import { router } from './router';
 import { useAuthStore } from './features/user/auth/authStore';
 import { Toaster } from './components/ui/sonner';
@@ -15,10 +16,15 @@ function App() {
     }, [status, fetchCurrentUser]);
 
     return (
-        <>
+        <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+            scriptProps={{ type: 'application/json' }}>
             <RouterProvider router={router} />
             <Toaster position="top-right" />
-        </>
+        </ThemeProvider>
     );
 }
 

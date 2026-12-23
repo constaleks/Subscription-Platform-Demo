@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\StatusPage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -100,7 +101,19 @@ class AuthTest extends TestCase
         $this->getJson('/api/v1/auth/me')
             ->assertOk()
             ->assertJsonPath('data.email', $user->email)
-            ->assertJsonPath('data.monitors_count', 0);
+            ->assertJsonPath('data.monitors_count', 0)
+            ->assertJsonPath('data.status_page', null);
+    }
+
+    public function test_me_includes_the_status_page_address(): void
+    {
+        $user = User::factory()->create();
+        StatusPage::factory()->for($user)->draft()->create(['slug' => 'acme']);
+
+        $this->actingAs($user)
+            ->getJson('/api/v1/auth/me')
+            ->assertOk()
+            ->assertJsonPath('data.status_page', ['slug' => 'acme', 'is_published' => false]);
     }
 
     public function test_me_requires_authentication(): void

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { isAxiosError } from 'axios';
 import { fetchPublicStatusPage } from '@/api/public/statusPage';
+import { useAuthStore } from '@/features/user/auth/authStore';
 import type { PublicStatusPage } from '@/types/models';
 
 // The server caches the page for 30-60s, so polling faster would not show anything newer
@@ -61,6 +62,12 @@ export function usePublicStatusPage(slug: string) {
             document.removeEventListener('visibilitychange', onVisibilityChange);
         };
     }, [slug, attempt]);
+
+    useEffect(() => {
+        return useAuthStore.subscribe((state, previous) => {
+            if (previous.user && !state.user) setAttempt((n) => n + 1);
+        });
+    }, []);
 
     const retry = (): void => {
         setState('loading');
