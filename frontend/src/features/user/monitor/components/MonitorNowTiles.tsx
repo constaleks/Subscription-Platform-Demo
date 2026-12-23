@@ -37,9 +37,9 @@ function StatusNow({ monitor }: { monitor: Monitor }) {
     const [icon, label, note] = !active
         ? [<PauseIcon className="size-6 text-muted-foreground" />, 'Paused', 'Not being checked']
         : status === 'down'
-          ? [<CircleXIcon className="size-6 text-red-500" />, 'Down', `${failures} failed ${failures === 1 ? 'check' : 'checks'} in a row`]
+          ? [<CircleXIcon className="size-6 text-destructive" />, 'Down', `${failures} failed ${failures === 1 ? 'check' : 'checks'} in a row`]
           : status === 'up'
-            ? [<CircleCheckIcon className="size-6 text-green-600 dark:text-green-500" />, 'Up', 'Responding as expected']
+            ? [<CircleCheckIcon className="size-6 text-success" />, 'Up', 'Responding as expected']
             : [<ClockIcon className="size-6 text-muted-foreground" />, 'Waiting', 'Waiting for the first check'];
 
     return (

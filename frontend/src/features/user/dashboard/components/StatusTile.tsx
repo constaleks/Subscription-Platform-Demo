@@ -19,7 +19,7 @@ export function StatusTile({ monitors }: { monitors: Monitor[] }) {
     } else if (down.length > 0) {
         value = (
             <span className="inline-flex items-center gap-2">
-                <CircleXIcon className="size-6 text-red-500" />
+                <CircleXIcon className="size-6 text-destructive" />
                 {down.length} down
             </span>
         );
@@ -33,7 +33,7 @@ export function StatusTile({ monitors }: { monitors: Monitor[] }) {
     } else {
         value = (
             <span className="inline-flex items-center gap-2">
-                <CircleCheckIcon className="size-6 text-green-600 dark:text-green-500" />
+                <CircleCheckIcon className="size-6 text-success" />
                 All up
             </span>
         );

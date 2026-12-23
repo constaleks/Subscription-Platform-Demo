@@ -159,13 +159,16 @@ export function DataTable({ data, actions }: { data: Monitor[]; actions: Monitor
 
     return (
         <div className="flex flex-col gap-4">
-            <div className="overflow-hidden rounded-lg border">
+            <div className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
                 <Table>
-                    <TableHeader className="bg-muted">
+                    <TableHeader className="bg-muted/50">
                         {table.getHeaderGroups().map((headerGroup) => (
                             <TableRow key={headerGroup.id}>
                                 {headerGroup.headers.map((header) => (
-                                    <TableHead key={header.id} colSpan={header.colSpan}>
+                                    <TableHead
+                                        key={header.id}
+                                        colSpan={header.colSpan}
+                                        className="text-xs tracking-wider text-muted-foreground uppercase first:pl-4 last:pr-4">
                                         {header.isPlaceholder ? null : <FlexRender header={header} />}
                                     </TableHead>
                                 ))}
@@ -177,7 +180,7 @@ export function DataTable({ data, actions }: { data: Monitor[]; actions: Monitor
                             table.getRowModel().rows.map((row) => (
                                 <TableRow key={row.id}>
                                     {row.getAllCells().map((cell) => (
-                                        <TableCell key={cell.id}>
+                                        <TableCell key={cell.id} className="first:pl-4 last:pr-4">
                                             <FlexRender cell={cell} />
                                         </TableCell>
                                     ))}

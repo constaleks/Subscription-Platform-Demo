@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
 import { UserLayout } from '@/components/layout/UserLayout';
+import { PageHeader } from '@/components/user/PageHeader';
+import { ErrorPanel, LoadingPanel } from '@/components/user/StatePanel';
 import { MonitorForm } from '@/features/user/monitor/components/MonitorForm';
 import { extractErrorMessage } from '@/features/user/monitor/useMonitors';
 import { fetchMonitor } from '@/api/user/monitor';
@@ -35,19 +37,21 @@ export function EditMonitorPage() {
 
     return (
         <UserLayout>
-            <div className="@container/main flex flex-col gap-4 md:gap-6">
-                <h1 className="text-lg font-semibold">Edit monitor</h1>
+            <div className="@container/main flex max-w-3xl flex-col gap-6 md:gap-8">
+                <PageHeader title="Edit monitor" />
                 {error ? (
-                    <div className="flex flex-col items-center gap-2 rounded-lg border p-6 text-center text-sm">
-                        <p className="text-red-500">{error}</p>
-                        <Button variant="outline" size="sm" render={<Link to="/view" />} nativeButton={false}>
-                            Back to monitors
-                        </Button>
-                    </div>
+                    <ErrorPanel
+                        action={
+                            <Button variant="outline" size="sm" render={<Link to="/view" />} nativeButton={false}>
+                                Back to monitors
+                            </Button>
+                        }>
+                        {error}
+                    </ErrorPanel>
                 ) : monitor ? (
                     <MonitorForm key={monitor.id} monitor={monitor} />
                 ) : (
-                    <div className="rounded-lg border p-6 text-center text-sm text-muted-foreground">Loading monitor...</div>
+                    <LoadingPanel>Loading monitor...</LoadingPanel>
                 )}
             </div>
         </UserLayout>

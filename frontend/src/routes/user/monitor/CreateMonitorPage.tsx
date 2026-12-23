@@ -1,11 +1,12 @@
 import { UserLayout } from '@/components/layout/UserLayout';
+import { PageHeader } from '@/components/user/PageHeader';
 import { MonitorForm } from '@/features/user/monitor/components/MonitorForm';
 
 export function CreateMonitorPage() {
     return (
         <UserLayout>
-            <div className="@container/main flex flex-col gap-4 md:gap-6">
-                <h1 className="text-lg font-semibold">Create new monitor</h1>
+            <div className="@container/main flex max-w-3xl flex-col gap-6 md:gap-8">
+                <PageHeader title="Create new monitor" />
                 <MonitorForm />
             </div>
         </UserLayout>

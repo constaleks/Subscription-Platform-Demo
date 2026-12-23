@@ -30,17 +30,11 @@ export function MonitorsTile({ monitors, maxMonitors }: { monitors: Monitor[]; m
                     aria-valuemin={0}
                     aria-valuemax={maxMonitors}
                     aria-valuenow={total}
-                    className={cn(
-                        'h-2 overflow-hidden rounded-full',
-                        atLimit ? 'bg-amber-100 dark:bg-amber-500/25' : 'bg-[#cce3fd] dark:bg-[#338ced]/25',
-                    )}>
-                    <div
-                        className={cn('h-full rounded-full', atLimit ? 'bg-amber-500' : 'bg-[#257de0] dark:bg-[#338ced]')}
-                        style={{ width: `${share}%` }}
-                    />
+                    className={cn('h-2 overflow-hidden rounded-full', atLimit ? 'bg-warning/20' : 'bg-primary/15')}>
+                    <div className={cn('h-full rounded-full', atLimit ? 'bg-warning' : 'bg-primary')} style={{ width: `${share}%` }} />
                 </div>
                 <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                    {atLimit && <TriangleAlertIcon className="size-3.5 text-amber-600 dark:text-amber-400" />}
+                    {atLimit && <TriangleAlertIcon className="size-3.5 text-warning" />}
                     {total} of {maxMonitors} on your plan{atLimit && ', limit reached'}
                 </p>
             </div>

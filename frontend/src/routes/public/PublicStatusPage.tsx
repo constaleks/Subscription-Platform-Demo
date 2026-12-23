@@ -67,7 +67,7 @@ function StatusPageContent({ page }: { page: StatusPageData }) {
     return (
         <>
             {!page.is_published && (
-                <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
+                <p className="rounded-xl border border-dashed border-warning/40 bg-warning/10 p-3 text-sm text-muted-foreground">
                     Draft preview: only you can see this page.{' '}
                     <Link to="/status-page" className="font-medium text-foreground underline underline-offset-4">
                         Publish it
@@ -77,7 +77,7 @@ function StatusPageContent({ page }: { page: StatusPageData }) {
             )}
 
             <header className="flex flex-col gap-1">
-                <h1 className="text-2xl font-semibold tracking-tight">{page.title}</h1>
+                <h1 className="text-3xl font-semibold tracking-tight">{page.title}</h1>
                 {page.description && <p className="whitespace-pre-line text-muted-foreground">{page.description}</p>}
             </header>
 

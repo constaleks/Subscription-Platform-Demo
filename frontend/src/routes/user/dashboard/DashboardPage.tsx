@@ -1,9 +1,13 @@
 import { Link } from 'react-router-dom';
-import { PlusIcon } from 'lucide-react';
+import { ActivityIcon, PlusIcon } from 'lucide-react';
 
 import { UserLayout } from '@/components/layout/UserLayout';
+import { Glow } from '@/components/site/Glow';
+import { LiveBadge } from '@/components/site/LiveDot';
+import { PageHeader } from '@/components/user/PageHeader';
+import { ErrorPanel, LoadingPanel } from '@/components/user/StatePanel';
 import { Button } from '@/components/ui/button';
-import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuthStore } from '@/features/user/auth/authStore';
 import { MonitorsTile } from '@/features/user/dashboard/components/MonitorsTile';
 import { PlanSummary } from '@/features/user/dashboard/components/PlanSummary';
@@ -23,50 +27,58 @@ export function DashboardPage() {
 
     return (
         <UserLayout>
-            <div className="@container/main flex flex-col gap-4 md:gap-6">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h1 className="text-lg font-semibold">Dashboard</h1>
+            <div className="@container/main flex flex-col gap-6 md:gap-8">
+                <PageHeader title="Dashboard" description="An overview of all your monitors.">
                     {canCreate && !isLoading && monitors.length > 0 && (
-                        <Button render={<Link to="/create" />} nativeButton={false}>
+                        <Button className="shadow-md shadow-primary/25" render={<Link to="/create" />} nativeButton={false}>
                             <PlusIcon />
                             New monitor
                         </Button>
                     )}
-                </div>
+                </PageHeader>
 
                 {error ? (
-                    <div className="flex flex-col items-center gap-2 rounded-lg border p-6 text-center text-sm">
-                        <p className="text-red-500">{error}</p>
-                        <Button variant="outline" size="sm" onClick={reload}>
-                            Try again
-                        </Button>
-                    </div>
+                    <ErrorPanel
+                        action={
+                            <Button variant="outline" size="sm" className="cursor-pointer" onClick={reload}>
+                                Try again
+                            </Button>
+                        }>
+                        {error}
+                    </ErrorPanel>
                 ) : isLoading ? (
-                    <div className="rounded-lg border p-6 text-center text-sm text-muted-foreground">Loading dashboard...</div>
+                    <LoadingPanel>Loading dashboard...</LoadingPanel>
                 ) : monitors.length === 0 ? (
                     <div className="grid grid-cols-1 gap-4 @3xl/main:grid-cols-2">
-                        <Card>
+                        <Card className="relative isolate">
+                            <Glow />
                             <CardHeader>
-                                <CardTitle className="text-xl">Create your first monitor</CardTitle>
+                                <span className="mb-2 flex size-10 items-center justify-center rounded-lg bg-primary/10 text-success ring-1 ring-primary/20">
+                                    <ActivityIcon className="size-5" />
+                                </span>
+                                <CardTitle className="text-xl font-semibold">Create your first monitor</CardTitle>
                                 <CardDescription>
                                     Add a URL and it will be checked on a schedule. You get an email when it goes down and when it recovers.
                                 </CardDescription>
                             </CardHeader>
-                            <CardFooter className="mt-auto max-h-[61px]">
-                                <Button render={<Link to="/create" />} nativeButton={false}>
+                            <CardContent className="mt-auto">
+                                <Button className="shadow-lg shadow-primary/25" render={<Link to="/create" />} nativeButton={false}>
                                     <PlusIcon />
                                     New monitor
                                 </Button>
-                            </CardFooter>
+                            </CardContent>
                         </Card>
                         <PlanSummary user={user} />
                     </div>
                 ) : (
                     <>
                         <section aria-labelledby="right-now" className="flex flex-col gap-4">
-                            <h2 id="right-now" className="text-base font-semibold">
-                                Right now
-                            </h2>
+                            <div className="flex items-center gap-3">
+                                <h2 id="right-now" className="text-lg font-semibold tracking-tight">
+                                    Right now
+                                </h2>
+                                {monitors.some((monitor) => monitor.is_active) && <LiveBadge />}
+                            </div>
                             <div className={TILE_GRID}>
                                 <MonitorsTile monitors={monitors} maxMonitors={user.plan.max_monitors} />
                                 <StatusTile monitors={monitors} />

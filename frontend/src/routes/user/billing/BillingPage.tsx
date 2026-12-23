@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { Loader2Icon } from 'lucide-react';
 
 import { UserLayout } from '@/components/layout/UserLayout';
+import { PageHeader } from '@/components/user/PageHeader';
 import { useAuthStore } from '@/features/user/auth/authStore';
+import { IntervalToggle } from '@/features/user/billing/components/IntervalToggle';
 import { PlanCard } from '@/features/user/billing/components/PlanCard';
 import { PLAN_FEATURES, PRO_PRICES } from '@/features/user/billing/plans';
 import { useBillingActions, useCheckoutReturn } from '@/features/user/billing/useBilling';
@@ -40,15 +42,12 @@ export function BillingPage() {
 
     return (
         <UserLayout>
-            <div className="@container/main flex flex-col gap-4 md:gap-6">
-                <div>
-                    <h1 className="text-lg font-semibold">Billing</h1>
-                    <p className="text-sm text-muted-foreground">Stripe test mode: use a test card, no real money is charged.</p>
-                </div>
+            <div className="@container/main flex max-w-4xl flex-col gap-6 md:gap-8">
+                <PageHeader title="Billing" description="Stripe test mode: use a test card, no real money is charged." />
 
                 {activating && (
-                    <div className="flex items-center gap-2 rounded-lg border p-4 text-sm">
-                        <Loader2Icon className="size-4 animate-spin" />
+                    <div role="status" className="flex items-center gap-2 rounded-xl bg-primary/10 p-4 text-sm ring-1 ring-primary/20">
+                        <Loader2Icon className="size-4 animate-spin text-success" />
                         Payment received. Waiting for Stripe to confirm your subscription…
                     </div>
                 )}
@@ -68,43 +67,36 @@ export function BillingPage() {
                     />
                 )}
 
-                {!isPro && (
-                    <div className="flex items-center gap-1 self-start rounded-lg border p-1" role="group" aria-label="Billing interval">
-                        {(['monthly', 'yearly'] as const).map((value) => (
-                            <Button
-                                key={value}
-                                size="sm"
-                                variant={billingInterval === value ? 'default' : 'ghost'}
-                                className="cursor-pointer capitalize"
-                                aria-pressed={billingInterval === value}
-                                onClick={() => setBillingInterval(value)}>
-                                {value}
-                            </Button>
-                        ))}
+                <section aria-labelledby="plans" className="flex flex-col gap-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <h2 id="plans" className="text-lg font-semibold tracking-tight">
+                            Plans
+                        </h2>
+                        {!isPro && <IntervalToggle value={billingInterval} onChange={setBillingInterval} />}
                     </div>
-                )}
 
-                <div className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2">
-                    <PlanCard name="Free" price="€0" period="/month" features={PLAN_FEATURES.free} isCurrent={!isPro} />
+                    <div className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2">
+                        <PlanCard name="Free" price="€0" period="/month" features={PLAN_FEATURES.free} isCurrent={!isPro} />
 
-                    <PlanCard
-                        name="Pro"
-                        price={proPrice.amount}
-                        period={proPrice.period}
-                        features={PLAN_FEATURES.pro}
-                        isCurrent={isPro}
-                        highlighted={!isPro}>
-                        {!isPro && (
-                            <Button
-                                className="cursor-pointer"
-                                disabled={pending !== null || activating}
-                                onClick={() => subscribe(billingInterval)}>
-                                {pending === 'checkout' && <Loader2Icon className="animate-spin" />}
-                                Upgrade to Pro
-                            </Button>
-                        )}
-                    </PlanCard>
-                </div>
+                        <PlanCard
+                            name="Pro"
+                            price={proPrice.amount}
+                            period={proPrice.period}
+                            features={PLAN_FEATURES.pro}
+                            isCurrent={isPro}
+                            highlighted={!isPro}>
+                            {!isPro && (
+                                <Button
+                                    className="cursor-pointer shadow-lg shadow-primary/25"
+                                    disabled={pending !== null || activating}
+                                    onClick={() => subscribe(billingInterval)}>
+                                    {pending === 'checkout' && <Loader2Icon className="animate-spin" />}
+                                    Upgrade to Pro
+                                </Button>
+                            )}
+                        </PlanCard>
+                    </div>
+                </section>
             </div>
 
             <AlertDialog open={confirmCancel} onOpenChange={setConfirmCancel}>

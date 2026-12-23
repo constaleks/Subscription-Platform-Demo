@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 
 import { UserLayout } from '@/components/layout/UserLayout';
+import { LiveBadge } from '@/components/site/LiveDot';
+import { ErrorPanel, LoadingPanel } from '@/components/user/StatePanel';
 import { Button } from '@/components/ui/button';
 import {
     AlertDialog,
@@ -25,7 +27,7 @@ export function ShowMonitorPage() {
 
     return (
         <UserLayout>
-            <div className="@container/main flex flex-col gap-4 md:gap-6">
+            <div className="@container/main flex flex-col gap-6 md:gap-8">
                 {Number.isInteger(id) && id > 0 ? <MonitorDetail key={id} id={id} /> : <NotFound message="This monitor does not exist." />}
             </div>
         </UserLayout>
@@ -39,7 +41,7 @@ function MonitorDetail({ id }: { id: number }) {
     const { monitor } = detail;
 
     if (detail.error) return <NotFound message={detail.error} />;
-    if (!monitor) return <div className="rounded-lg border p-6 text-center text-sm text-muted-foreground">Loading monitor...</div>;
+    if (!monitor) return <LoadingPanel>Loading monitor...</LoadingPanel>;
 
     const act = (request: () => Promise<void>, success: string) =>
         request().then(
@@ -69,9 +71,12 @@ function MonitorDetail({ id }: { id: number }) {
             />
 
             <section aria-labelledby="monitor-now" className="flex flex-col gap-4">
-                <h2 id="monitor-now" className="text-base font-semibold">
-                    Right now
-                </h2>
+                <div className="flex items-center gap-3">
+                    <h2 id="monitor-now" className="text-lg font-semibold tracking-tight">
+                        Right now
+                    </h2>
+                    {monitor.is_active && <LiveBadge />}
+                </div>
                 <MonitorNowTiles monitor={monitor} latestCheck={detail.checks[0]} />
             </section>
 
@@ -106,11 +111,13 @@ function MonitorDetail({ id }: { id: number }) {
 
 function NotFound({ message }: { message: string }) {
     return (
-        <div className="flex flex-col items-center gap-2 rounded-lg border p-6 text-center text-sm">
-            <p className="text-red-500">{message}</p>
-            <Button variant="outline" size="sm" render={<Link to="/view" />} nativeButton={false}>
-                Back to monitors
-            </Button>
-        </div>
+        <ErrorPanel
+            action={
+                <Button variant="outline" size="sm" render={<Link to="/view" />} nativeButton={false}>
+                    Back to monitors
+                </Button>
+            }>
+            {message}
+        </ErrorPanel>
     );
 }

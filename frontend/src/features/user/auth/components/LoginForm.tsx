@@ -49,7 +49,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) 
 
     return (
         <div className={cn('flex flex-col gap-6', className)} {...props}>
-            <Card>
+            <Card className="shadow-xl shadow-primary/5">
                 <CardHeader className="text-center">
                     <CardTitle className="text-xl">Welcome back</CardTitle>
                     <CardDescription>Login with your credentials</CardDescription>
@@ -76,7 +76,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) 
                                 <Checkbox id="remember" name="remember" checked={remember} onCheckedChange={handleRememberChange} />
                                 <FieldLabel htmlFor="remember">Remember me</FieldLabel>
                             </Field>
-                            {error && <FieldDescription className="text-red-500 text-center">{error}</FieldDescription>}
+                            {error && <FieldDescription className="text-center text-destructive">{error}</FieldDescription>}
                             <Field>
                                 <Button type="submit" className="cursor-pointer" disabled={isSubmitting}>
                                     {isSubmitting ? 'Logging in...' : 'Login'}

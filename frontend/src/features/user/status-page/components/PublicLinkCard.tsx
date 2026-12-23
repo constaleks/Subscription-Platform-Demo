@@ -2,7 +2,7 @@ import type { OwnStatusPage } from '@/types/models';
 
 import { CopyIcon, ExternalLinkIcon } from 'lucide-react';
 import { toast } from 'sonner';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/user/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -28,7 +28,7 @@ export function PublicLinkCard({ page }: { page: OwnStatusPage }) {
                         : 'Draft: only you can see the page until you publish it.'}
                 </CardDescription>
                 <CardAction>
-                    <Badge variant={page.is_published ? 'default' : 'outline'}>{page.is_published ? 'Published' : 'Draft'}</Badge>
+                    <StatusBadge tone={page.is_published ? 'success' : 'warning'}>{page.is_published ? 'Published' : 'Draft'}</StatusBadge>
                 </CardAction>
             </CardHeader>
             <CardContent className="flex flex-wrap items-center gap-2">

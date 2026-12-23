@@ -71,8 +71,8 @@ function SwitchPreviewBody({ target, onConfirm }: Pick<SwitchIntervalDialogProps
                     {preview && <PreviewText preview={preview} />}
 
                     {resumes && (
-                        <span className="flex gap-2 rounded-md bg-amber-500/15 p-3 text-amber-800 dark:text-amber-300">
-                            <AlertTriangleIcon className="mt-0.5 size-4 shrink-0" />
+                        <span className="flex gap-2 rounded-lg bg-warning/10 p-3 text-foreground ring-1 ring-warning/25">
+                            <AlertTriangleIcon className="mt-0.5 size-4 shrink-0 text-warning" />
                             <span>
                                 Your subscription is cancelled. Switching will <strong>resume</strong> it, and it will renew automatically.
                             </span>

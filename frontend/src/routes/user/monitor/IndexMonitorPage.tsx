@@ -4,6 +4,8 @@ import { PlusIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { UserLayout } from '@/components/layout/UserLayout';
+import { PageHeader } from '@/components/user/PageHeader';
+import { ErrorPanel, LoadingPanel } from '@/components/user/StatePanel';
 import { DataTable, type MonitorActions } from '@/features/user/monitor/components/DataTable';
 import { useAuthStore } from '@/features/user/auth/authStore';
 import { useMonitors } from '@/features/user/monitor/useMonitors';
@@ -67,35 +69,38 @@ export function IndexMonitorPage() {
 
     return (
         <UserLayout>
-            <div className="@container/main flex flex-col gap-4 md:gap-6">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h1 className="text-lg font-semibold">Monitors</h1>
-                        {plan && !isLoading && (
-                            <p className="text-sm text-muted-foreground">
+            <div className="@container/main flex flex-col gap-6 md:gap-8">
+                <PageHeader
+                    title="Monitors"
+                    description={
+                        plan &&
+                        !isLoading && (
+                            <>
                                 {activeCount} of {maxMonitors} active monitors on the <span className="capitalize">{plan.key}</span> plan
-                            </p>
-                        )}
-                    </div>
+                            </>
+                        )
+                    }>
                     {canCreate || isLoading ? (
-                        <Button render={<Link to="/create" />} nativeButton={false} disabled={isLoading}>
+                        <Button className="shadow-md shadow-primary/25" render={<Link to="/create" />} nativeButton={false} disabled={isLoading}>
                             <PlusIcon />
                             New monitor
                         </Button>
                     ) : (
                         <p className="text-sm text-muted-foreground">Monitor limit reached. Delete one to add another.</p>
                     )}
-                </div>
+                </PageHeader>
 
                 {error ? (
-                    <div className="flex flex-col items-center gap-2 rounded-lg border p-6 text-center text-sm">
-                        <p className="text-red-500">{error}</p>
-                        <Button variant="outline" size="sm" onClick={reload}>
-                            Try again
-                        </Button>
-                    </div>
+                    <ErrorPanel
+                        action={
+                            <Button variant="outline" size="sm" className="cursor-pointer" onClick={reload}>
+                                Try again
+                            </Button>
+                        }>
+                        {error}
+                    </ErrorPanel>
                 ) : isLoading ? (
-                    <div className="rounded-lg border p-6 text-center text-sm text-muted-foreground">Loading monitors...</div>
+                    <LoadingPanel>Loading monitors...</LoadingPanel>
                 ) : (
                     <DataTable data={monitors} actions={actions} />
                 )}

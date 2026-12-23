@@ -1,19 +1,20 @@
 import { useId, useState } from 'react';
 import { cn } from 'cn';
 
+import { SegmentedControl } from '@/components/site/SegmentedControl';
+import { ErrorPanel, LoadingPanel } from '@/components/user/StatePanel';
 import { usePerformance } from '../usePerformance';
 import { IncidentList } from './IncidentList';
 import { MonitorUptimeList } from './MonitorUptimeList';
 import { PerformanceCharts } from './PerformanceCharts';
 import { PerformanceTiles } from './PerformanceTiles';
-import { RangeButtons } from './RangeButtons';
 
 interface PerformanceSectionProps {
     /** One monitor (detail page) or all of them (dashboard) */
     monitorId?: number;
 }
 
-/** Everything below the range buttons follows the selected range, so the numbers always agree. */
+/** Everything below the range control follows the selected range, so the numbers always agree. */
 export function PerformanceSection({ monitorId }: PerformanceSectionProps) {
     const headingId = useId();
     const [days, setDays] = useState(1);
@@ -23,20 +24,27 @@ export function PerformanceSection({ monitorId }: PerformanceSectionProps) {
     return (
         <section aria-labelledby={headingId} className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 id={headingId} className="text-base font-semibold">
+                <h2 id={headingId} className="text-lg font-semibold tracking-tight">
                     Performance
                 </h2>
-                {stats && <RangeButtons options={stats.available_days} value={days} onChange={setDays} />}
+                {stats && (
+                    <SegmentedControl
+                        label="Time range"
+                        options={stats.available_days.map((value) => ({ value, label: value === 1 ? '24h' : `${value}d` }))}
+                        value={days}
+                        onChange={setDays}
+                    />
+                )}
             </div>
 
             {isLoading ? (
-                <div className="rounded-lg border p-6 text-center text-sm text-muted-foreground">Loading stats...</div>
+                <LoadingPanel>Loading stats...</LoadingPanel>
             ) : !stats || !incidents ? (
-                <div className="rounded-lg border p-6 text-center text-sm text-red-500">{error}</div>
+                <ErrorPanel>{error}</ErrorPanel>
             ) : (
                 <div className={cn('flex flex-col gap-4 transition-opacity', isStale && 'opacity-60')} aria-busy={isStale}>
                     {/* A failed refresh keeps the last numbers on screen */}
-                    {error && <p className="text-sm text-red-500">Couldn't refresh the stats: {error}</p>}
+                    {error && <p className="text-sm text-destructive">Couldn't refresh the stats: {error}</p>}
                     <PerformanceTiles stats={stats} />
                     <div className={cn('grid grid-cols-1 gap-4', breakdown && '@5xl/main:grid-cols-3')}>
                         <PerformanceCharts series={stats.series} className={breakdown && '@5xl/main:col-span-2'} />

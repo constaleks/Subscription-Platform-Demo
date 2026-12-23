@@ -4,10 +4,12 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
 import { useAuthStore } from '@/features/user/auth/authStore';
+import { IntervalToggle } from '@/features/user/billing/components/IntervalToggle';
 import { PlanCard } from '@/features/user/billing/components/PlanCard';
 import { PLAN_FEATURES, PRO_PRICES } from '@/features/user/billing/plans';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { SectionHeading } from './SectionHeading';
 
 export function Pricing() {
     const status = useAuthStore((s) => s.status);
@@ -18,35 +20,22 @@ export function Pricing() {
     const action = (button: ReactNode) => (status === 'idle' ? <Skeleton className="h-8 w-full" /> : button);
 
     return (
-        <section id="pricing" className="scroll-mt-14 border-t">
-            <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-16 sm:py-20">
-                <div className="mx-auto flex max-w-2xl flex-col items-center gap-4 text-center">
-                    <div>
-                        <h2 className="text-3xl font-semibold tracking-tight">Simple pricing</h2>
-                        <p className="mt-2 text-muted-foreground">
-                            Start free. Upgrade for more monitors, faster checks and longer history.
-                        </p>
+        <section id="pricing" className="scroll-mt-14">
+            <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 pt-20 sm:pt-24">
+                <SectionHeading
+                    eyebrow="Pricing"
+                    title="Simple pricing"
+                    text="Start free. Upgrade for more monitors, faster checks and longer history.">
+                    <div className="mt-3">
+                        <IntervalToggle value={billingInterval} onChange={setBillingInterval} />
                     </div>
-                    <div className="flex items-center gap-1 rounded-lg border p-1" role="group" aria-label="Billing interval">
-                        {(['monthly', 'yearly'] as const).map((value) => (
-                            <Button
-                                key={value}
-                                size="sm"
-                                variant={billingInterval === value ? 'default' : 'ghost'}
-                                className="cursor-pointer capitalize"
-                                aria-pressed={billingInterval === value}
-                                onClick={() => setBillingInterval(value)}>
-                                {value}
-                            </Button>
-                        ))}
-                    </div>
-                </div>
+                </SectionHeading>
 
-                <div className="mx-auto grid w-full max-w-4xl gap-4 md:grid-cols-2">
+                <div className="mx-auto grid w-full max-w-4xl gap-6 md:grid-cols-2">
                     <PlanCard name="Free" price="€0" period="/month" features={PLAN_FEATURES.free} isCurrent={plan === 'free'}>
                         {!plan &&
                             action(
-                                <Button render={<Link to="/register" />} nativeButton={false}>
+                                <Button variant="outline" render={<Link to="/register" />} nativeButton={false}>
                                     Start for free
                                 </Button>,
                             )}
@@ -80,11 +69,11 @@ function ProAction({ plan }: { plan: PlanKey | undefined }) {
     }
 
     return plan === 'free' ? (
-        <Button render={<Link to="/billing" />} nativeButton={false}>
+        <Button className="shadow-lg shadow-primary/25" render={<Link to="/billing" />} nativeButton={false}>
             Upgrade to Pro
         </Button>
     ) : (
-        <Button render={<Link to="/register" />} nativeButton={false}>
+        <Button className="shadow-lg shadow-primary/25" render={<Link to="/register" />} nativeButton={false}>
             Sign up to upgrade
         </Button>
     );

@@ -1,20 +1,25 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { cn } from 'cn';
 
 import type { PerformanceBucket } from '@/types/models';
 import { formatMs, formatPercent } from '@/lib/format';
-import { Button } from '@/components/ui/button';
+import { SegmentedControl } from '@/components/site/SegmentedControl';
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltip, type ChartConfig } from '@/components/ui/chart';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
-// Validated for colour-vision deficiency and contrast against both card surfaces.
-// Response time: one hue (blue), its own step per theme. Failed checks: the "critical" status red.
+// Response time: the lime chart colour, a step per theme, at least 3:1 against both card surfaces.
+// Failed checks: the critical status colour. Each chart has its own title, so colour never names a series alone.
 const chartConfig = {
-    response: { label: 'Average response time', theme: { light: '#257de0', dark: '#338ced' } },
-    failed: { label: 'Failed checks', color: '#dc3c3d' },
+    response: { label: 'Average response time', color: 'var(--chart-1)' },
+    failed: { label: 'Failed checks', color: 'var(--destructive)' },
 } satisfies ChartConfig;
+
+const VIEWS = [
+    { value: 'chart', label: 'Chart' },
+    { value: 'table', label: 'Table' },
+] as const;
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
@@ -32,6 +37,7 @@ interface PerformanceChartsProps {
  */
 export function PerformanceCharts({ series, className }: PerformanceChartsProps) {
     const [view, setView] = useState<'chart' | 'table'>('chart');
+    const fillId = useId();
     const bucketMs = series.length > 1 ? Date.parse(series[1].from) - Date.parse(series[0].from) : HOUR_MS;
     const hasChecks = series.some((bucket) => bucket.checks_total > 0);
 
@@ -41,19 +47,7 @@ export function PerformanceCharts({ series, className }: PerformanceChartsProps)
                 <CardTitle>Checks over time</CardTitle>
                 <CardDescription>Per {describeBucket(bucketMs)}. Gaps mean no checks ran.</CardDescription>
                 <CardAction>
-                    <div className="flex items-center gap-1 rounded-lg border p-0.5" role="group" aria-label="Show as">
-                        {(['chart', 'table'] as const).map((option) => (
-                            <Button
-                                key={option}
-                                size="xs"
-                                variant={view === option ? 'secondary' : 'ghost'}
-                                className="cursor-pointer capitalize"
-                                aria-pressed={view === option}
-                                onClick={() => setView(option)}>
-                                {option}
-                            </Button>
-                        ))}
-                    </div>
+                    <SegmentedControl label="Show as" options={VIEWS} value={view} onChange={setView} />
                 </CardAction>
             </CardHeader>
             <CardContent>
@@ -63,9 +57,15 @@ export function PerformanceCharts({ series, className }: PerformanceChartsProps)
                     <BucketTable series={series} bucketMs={bucketMs} />
                 ) : (
                     <div className="flex flex-col gap-2">
-                        <ChartLabel swatch="bg-[#257de0] dark:bg-[#338ced]">Average response time, ms</ChartLabel>
+                        <ChartLabel swatch="bg-chart-1">Average response time, ms</ChartLabel>
                         <ChartContainer config={chartConfig} className="aspect-auto h-44 w-full">
                             <AreaChart data={series} syncId="performance" margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
+                                <defs>
+                                    <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stopColor="var(--color-response)" stopOpacity={0.35} />
+                                        <stop offset="100%" stopColor="var(--color-response)" stopOpacity={0} />
+                                    </linearGradient>
+                                </defs>
                                 <CartesianGrid vertical={false} />
                                 {/* band scale: points sit in the middle of each bucket, above the columns below */}
                                 <XAxis dataKey="from" scale="band" hide />
@@ -86,8 +86,8 @@ export function PerformanceCharts({ series, className }: PerformanceChartsProps)
                                     type="linear"
                                     stroke="var(--color-response)"
                                     strokeWidth={2}
-                                    fill="var(--color-response)"
-                                    fillOpacity={0.1}
+                                    fill={`url(#${fillId})`}
+                                    fillOpacity={1}
                                     dot={(props: { cx?: number; cy?: number; index?: number }) => (
                                         <IsolatedDot key={`dot-${props.index}`} {...props} series={series} />
                                     )}
@@ -97,7 +97,7 @@ export function PerformanceCharts({ series, className }: PerformanceChartsProps)
                             </AreaChart>
                         </ChartContainer>
 
-                        <ChartLabel swatch="bg-[#dc3c3d]" className="mt-2">
+                        <ChartLabel swatch="bg-destructive" className="mt-2">
                             Failed checks
                         </ChartLabel>
                         <ChartContainer config={chartConfig} className="aspect-auto h-28 w-full">

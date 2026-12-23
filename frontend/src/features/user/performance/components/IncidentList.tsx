@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
-import { CircleAlertIcon, CircleCheckIcon } from 'lucide-react';
+import { cn } from 'cn';
 
 import type { IncidentPage } from '@/api/user/stats';
 import type { Incident } from '@/types/models';
+import { LiveDot } from '@/components/site/LiveDot';
 import { useNow } from '@/hooks/use-now';
 import { formatDateTime, formatDuration, formatPeriod } from '@/lib/format';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -46,17 +47,14 @@ export function IncidentList({ page, days, showMonitor }: IncidentListProps) {
 function IncidentRow({ incident, showMonitor }: { incident: Incident; showMonitor: boolean }) {
     return (
         <li className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5 text-sm">
-            {incident.is_ongoing ? (
-                <span className="inline-flex w-24 items-center gap-1.5 font-medium text-destructive">
-                    <CircleAlertIcon className="size-4" />
-                    Ongoing
-                </span>
-            ) : (
-                <span className="inline-flex w-24 items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-400">
-                    <CircleCheckIcon className="size-4" />
-                    Resolved
-                </span>
-            )}
+            <span
+                className={cn(
+                    'inline-flex w-24 items-center gap-2 font-medium',
+                    incident.is_ongoing ? 'text-destructive' : 'text-emerald-700 dark:text-emerald-400',
+                )}>
+                {incident.is_ongoing ? <LiveDot /> : <span className="size-2 rounded-full bg-current" aria-hidden />}
+                {incident.is_ongoing ? 'Ongoing' : 'Resolved'}
+            </span>
             {showMonitor && incident.monitor && (
                 <Link to={`/view/${incident.monitor.id}`} className="font-medium hover:underline">
                     {incident.monitor.name}

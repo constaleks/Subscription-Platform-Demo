@@ -34,7 +34,7 @@ export function MonitorUptimeList({ monitors, days }: { monitors: MonitorPerform
                                 {monitor.name}
                             </Link>
                             <span className="text-right tabular-nums">{formatPercent(monitor.uptime_percent)}</span>
-                            {/* Same hue for track and fill: blue on light blue */}
+                            {/* Green for the share of time up, like the status bars */}
                             <div
                                 role="meter"
                                 aria-label={`${monitor.name} uptime`}
@@ -42,9 +42,9 @@ export function MonitorUptimeList({ monitors, days }: { monitors: MonitorPerform
                                 aria-valuemax={100}
                                 aria-valuenow={monitor.uptime_percent ?? undefined}
                                 aria-valuetext={monitor.uptime_percent === null ? 'No checks' : formatPercent(monitor.uptime_percent)}
-                                className="col-span-2 h-2 overflow-hidden rounded-full bg-[#cce3fd] dark:bg-[#338ced]/25">
+                                className="col-span-2 h-2 overflow-hidden rounded-full bg-success/15">
                                 <div
-                                    className="h-full rounded-full bg-[#257de0] dark:bg-[#338ced]"
+                                    className="h-full rounded-full bg-success"
                                     style={{ width: `${monitor.uptime_percent ?? 0}%` }}
                                 />
                             </div>

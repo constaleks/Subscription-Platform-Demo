@@ -3,6 +3,8 @@ import { GlobeIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { UserLayout } from '@/components/layout/UserLayout';
+import { PageHeader } from '@/components/user/PageHeader';
+import { ErrorPanel, LoadingPanel } from '@/components/user/StatePanel';
 import { Button } from '@/components/ui/button';
 import {
     AlertDialog,
@@ -37,9 +39,9 @@ export function StatusPageSettingsPage() {
 
     let content;
     if (isLoading) {
-        content = <div className="rounded-lg border p-6 text-center text-sm text-muted-foreground">Loading status page...</div>;
+        content = <LoadingPanel>Loading status page...</LoadingPanel>;
     } else if (error) {
-        content = <div className="rounded-lg border p-6 text-center text-sm text-destructive">{error}</div>;
+        content = <ErrorPanel>{error}</ErrorPanel>;
     } else if (page || isCreating) {
         content = (
             <>
@@ -56,13 +58,15 @@ export function StatusPageSettingsPage() {
         );
     } else {
         content = (
-            <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed p-10 text-center">
-                <GlobeIcon className="size-8 text-muted-foreground" />
-                <div>
+            <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed p-10 text-center">
+                <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-success ring-1 ring-primary/20">
+                    <GlobeIcon className="size-6" />
+                </span>
+                <div className="flex flex-col gap-1">
                     <p className="font-medium">You don't have a status page yet</p>
                     <p className="text-sm text-muted-foreground">One page per account, on every plan.</p>
                 </div>
-                <Button className="cursor-pointer" onClick={() => setIsCreating(true)}>
+                <Button className="cursor-pointer shadow-lg shadow-primary/25" onClick={() => setIsCreating(true)}>
                     Create status page
                 </Button>
             </div>
@@ -71,13 +75,11 @@ export function StatusPageSettingsPage() {
 
     return (
         <UserLayout>
-            <div className="@container/main flex flex-col gap-4 md:gap-6">
-                <div>
-                    <h1 className="text-lg font-semibold">Status page</h1>
-                    <p className="text-sm text-muted-foreground">
-                        A public page with the live status and uptime history of the monitors you pick. Visitors don't need an account.
-                    </p>
-                </div>
+            <div className="@container/main flex max-w-3xl flex-col gap-6 md:gap-8">
+                <PageHeader
+                    title="Status page"
+                    description="A public page with the live status and uptime history of the monitors you pick. Visitors don't need an account."
+                />
                 {content}
             </div>
 

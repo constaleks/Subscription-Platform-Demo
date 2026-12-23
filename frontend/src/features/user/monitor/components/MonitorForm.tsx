@@ -294,7 +294,7 @@ export function MonitorForm({ monitor, className, ...props }: MonitorFormProps) 
                                 <FieldError>{headersError}</FieldError>
                             </Field>
 
-                            {error && <FieldDescription className="text-red-500">{error}</FieldDescription>}
+                            {error && <FieldDescription className="text-destructive">{error}</FieldDescription>}
 
                             <Field orientation="horizontal">
                                 <Button type="submit" className="cursor-pointer" disabled={isSubmitting || intervals.length === 0}>

@@ -75,7 +75,7 @@ export function RegisterForm({ className, ...props }: React.ComponentProps<'div'
 
     return (
         <div className={cn('flex flex-col gap-6', className)} {...props}>
-            <Card>
+            <Card className="shadow-xl shadow-primary/5">
                 <CardHeader className="text-center">
                     <CardTitle className="text-xl">Create your account</CardTitle>
                     <CardDescription>Enter your email below to create your account</CardDescription>
@@ -108,7 +108,7 @@ export function RegisterForm({ className, ...props }: React.ComponentProps<'div'
                                         />
                                     </Field>
                                 </Field>
-                                {errorMessage && <FieldDescription className="text-red-600 text-center">{errorMessage}</FieldDescription>}
+                                {errorMessage && <FieldDescription className="text-center text-destructive">{errorMessage}</FieldDescription>}
                             </Field>
                             <Field>
                                 <Button type="submit" className="cursor-pointer" disabled={isSubmitting}>

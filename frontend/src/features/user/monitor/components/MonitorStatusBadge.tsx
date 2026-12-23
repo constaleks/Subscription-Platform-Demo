@@ -1,18 +1,17 @@
 import type { MonitorStatus } from '@/types/models';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge, type StatusTone } from '@/components/user/StatusBadge';
 
-const dotStyles: Record<MonitorStatus, string> = {
-    up: 'bg-green-500',
-    down: 'bg-red-500',
-    pending: 'bg-muted-foreground',
+const TONES: Record<MonitorStatus, StatusTone> = {
+    up: 'success',
+    down: 'destructive',
+    pending: 'muted',
 };
 
 export function MonitorStatusBadge({ status, consecutiveFailures = 0 }: { status: MonitorStatus; consecutiveFailures?: number }) {
     return (
-        <Badge variant="outline" className="gap-1.5 px-1.5 capitalize">
-            <span className={`size-2 rounded-full ${dotStyles[status]}`} />
+        <StatusBadge tone={TONES[status]} className="capitalize">
             {status}
             {status === 'down' && consecutiveFailures > 1 && <span className="text-muted-foreground">×{consecutiveFailures}</span>}
-        </Badge>
+        </StatusBadge>
     );
 }

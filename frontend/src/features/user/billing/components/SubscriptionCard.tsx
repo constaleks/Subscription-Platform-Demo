@@ -1,7 +1,7 @@
 import type { BillingInterval, Subscription } from '@/types/models';
 
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { cn } from '@/lib/utils';
+import { StatusBadge } from '@/components/user/StatusBadge';
 import { CreditCardIcon, ExternalLinkIcon, Loader2Icon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '../format';
@@ -24,23 +24,15 @@ export function SubscriptionCard({ subscription, pending, onCancel, onResume, on
     return (
         <Card>
             <CardHeader>
-                <CardDescription>Your subscription</CardDescription>
-                <CardTitle className="text-xl">
+                <CardDescription className="text-xs font-medium tracking-wider uppercase">Your subscription</CardDescription>
+                <CardTitle className="text-2xl font-semibold tracking-tight">
                     Pro
                     {interval && (
                         <span className="font-normal text-muted-foreground"> · {interval === 'monthly' ? 'Monthly' : 'Yearly'}</span>
                     )}
                 </CardTitle>
                 <CardAction>
-                    <span
-                        className={cn(
-                            'rounded-full px-2 py-0.5 text-xs font-medium',
-                            cancelled
-                                ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
-                                : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
-                        )}>
-                        {cancelled ? 'Cancelled' : 'Active'}
-                    </span>
+                    <StatusBadge tone={cancelled ? 'warning' : 'success'}>{cancelled ? 'Cancelled' : 'Active'}</StatusBadge>
                 </CardAction>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
