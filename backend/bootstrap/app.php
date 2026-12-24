@@ -15,6 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+
+        // Trust only the immediate caller (the Kubernetes Gateway) for client IP and scheme, never the host.
+        // '*' would trust every X-Forwarded-For hop and let a client pick its own IP.
+        $middleware->trustProxies(at: 'REMOTE_ADDR', headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

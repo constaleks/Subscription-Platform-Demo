@@ -16,7 +16,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Without a secret Cashier accepts unsigned webhooks, so production drops the route instead
+        if ($this->app->environment('production') && ! config('cashier.webhook.secret')) {
+            Cashier::ignoreRoutes();
+        }
     }
 
     /**

@@ -3,4 +3,6 @@ Thumbs.db
 .idea/
 .vscode/
 .env
+.env.*
+!.env.example
 _docker/**/data/

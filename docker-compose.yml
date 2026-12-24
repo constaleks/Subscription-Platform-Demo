@@ -2,6 +2,7 @@ x-php: &php
     build:
         context: .
         dockerfile: _docker/php/Dockerfile
+        target: dev
     volumes:
         - ./backend:/var/www/backend
     depends_on:
@@ -33,6 +34,7 @@ services:
     reverb:
         <<: *php
         command: php artisan reverb:start --host=0.0.0.0 --port=8080
+        stop_signal: SIGTERM
         ports:
             - '8080:8080'
         container_name: uptime_reverb
@@ -47,7 +49,7 @@ services:
             POSTGRES_USER: ${DB_USERNAME:-uptime_user}
             POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
         ports:
-            - '8101:5432'
+            - '127.0.0.1:8101:5432'
         container_name: uptime_db
         healthcheck:
             test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
@@ -74,7 +76,7 @@ services:
         volumes:
             - uptime_pgadmin_data:/var/lib/pgadmin
         ports:
-            - '8102:80'
+            - '127.0.0.1:8102:80'
         environment:
             PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@example.com}
             PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-Admin1234%}
@@ -99,9 +101,11 @@ services:
             - sh
             - -c
             - >
-              until [ -f vendor/autoload.php ]; do sleep 2; done;
-              exec php artisan horizon
+                until [ -f vendor/autoload.php ]; do sleep 2; done;
+                exec php artisan horizon
         restart: unless-stopped
+        # Horizon only stops gracefully on SIGTERM (the image default is SIGQUIT)
+        stop_signal: SIGTERM
         # Lets a running check (up to 90s) finish on stop/restart
         stop_grace_period: 100s
         container_name: uptime_queue
@@ -112,8 +116,8 @@ services:
             - sh
             - -c
             - >
-              until [ -f vendor/autoload.php ]; do sleep 2; done;
-              exec php artisan schedule:work
+                until [ -f vendor/autoload.php ]; do sleep 2; done;
+                exec php artisan schedule:work
         container_name: uptime_scheduler
 
     mailpit:

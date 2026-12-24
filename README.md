@@ -22,7 +22,7 @@ Uptime monitoring SaaS demo built with Laravel 13 + React 19. Stripe recurring s
 - Laravel Sanctum - SPA authentication (cookie-based)
 - Laravel Reverb - WebSocket, real-time updates
 - Laravel Cashier - Stripe
-- Laravel Telescope - debugging (local/staging)
+- Laravel Telescope - debugging (local only, unless `TELESCOPE_ENABLED=true`)
 
 **Frontend**
 
@@ -38,6 +38,7 @@ Uptime monitoring SaaS demo built with Laravel 13 + React 19. Stripe recurring s
 
 - Docker - Containerized development environment
 - Docker Compose - Multi-container orchestration
+- Production images for Kubernetes - built from this repo, see [DEPLOYMENT.md](DEPLOYMENT.md)
 
 ## Architecture
 
@@ -73,11 +74,12 @@ Horizon dashboard: http://localhost:8876/horizon (local environment only). Worke
 
 ```
 .
-├── _docker/              # PHP Dockerfile, nginx config
+├── _docker/              # Dockerfiles (dev + production), nginx and PHP configs
 ├── backend/              # Laravel 13 API
 ├── frontend/             # React 19 + TypeScript SPA
 ├── docker-compose.yml
 ├── .env.example          # variables for docker-compose
+├── DEPLOYMENT.md         # what the production images expect
 └── README.md
 ```
 

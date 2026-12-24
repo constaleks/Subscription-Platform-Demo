@@ -1,0 +1,25 @@
+# Secrets and credentials never reach the Docker daemon
+**/.env
+**/.env.*
+**/auth.json
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+
+# Local state and dependencies installed inside the images
+.git
+.idea
+.vscode
+**/.DS_Store
+**/Thumbs.db
+**/*.log
+_docker/**/data
+backend/vendor
+backend/storage
+backend/bootstrap/cache/*.php
+backend/tests
+backend/.phpunit.result.cache
+backend/.phpunit.cache
+frontend/node_modules
+frontend/dist
